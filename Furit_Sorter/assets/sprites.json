@@ -1,0 +1,2433 @@
+{
+"costumes": {
+"Basket/Strawberry": [
+"Basket/Strawberry.png",
+96.0,
+62.0
+],
+"Basket/Banana": [
+"Basket/Banana.png",
+96.0,
+62.0
+],
+"Basket/Orange": [
+"Basket/Orange.png",
+96.0,
+62.0
+],
+"Basket/Apple": [
+"Basket/Apple.png",
+96.0,
+62.0
+],
+"Basket/Watermelon": [
+"Basket/Watermelon.png",
+96.0,
+62.0
+],
+"Basket/B6": [
+"Basket/B6.png",
+96.0,
+62.0
+],
+"Basket/B7": [
+"Basket/B7.png",
+96.0,
+62.0
+],
+"Basket/B8": [
+"Basket/B8.png",
+96.0,
+62.0
+],
+"Basket/B9": [
+"Basket/B9.png",
+96.0,
+62.0
+],
+"Basket/B10": [
+"Basket/B10.png",
+96.0,
+62.0
+],
+"Basket/B11": [
+"Basket/B11.png",
+96.0,
+62.0
+],
+"Basket/B12": [
+"Basket/B12.png",
+96.0,
+62.0
+],
+"Basket/B13": [
+"Basket/B13.png",
+96.0,
+62.0
+],
+"Basket/B14": [
+"Basket/B14.png",
+96.0,
+62.0
+],
+"Fruit/Strawberry": [
+"Fruit/Strawberry.png",
+48.5,
+56
+],
+"Fruit/Banana": [
+"Fruit/Banana.png",
+56,
+43
+],
+"Fruit/Orange": [
+"Fruit/Orange.png",
+52,
+56
+],
+"Fruit/Apple": [
+"Fruit/Apple.png",
+49.5,
+56
+],
+"Fruit/Watermelon": [
+"Fruit/Watermelon.png",
+56,
+42
+],
+"Fruit/Cherry": [
+"Fruit/Cherry.png",
+48.5,
+56.0
+],
+"Fruit/F7": [
+"Fruit/F7.png",
+48.5,
+56.0
+],
+"Fruit/F8": [
+"Fruit/F8.png",
+48.5,
+56.0
+],
+"Fruit/F9": [
+"Fruit/F9.png",
+48.5,
+56.0
+],
+"Fruit/F10": [
+"Fruit/F10.png",
+48.5,
+56.0
+],
+"Fruit/F11": [
+"Fruit/F11.png",
+48.5,
+56.0
+],
+"Fruit/F12": [
+"Fruit/F12.png",
+48.5,
+56.0
+],
+"Fruit/F13": [
+"Fruit/F13.png",
+48.5,
+56.0
+],
+"Fruit/F14": [
+"Fruit/F14.png",
+48.5,
+56.0
+],
+"Fruit/Golden": [
+"Fruit/Golden.png",
+66.0,
+66.0
+],
+"Bee/bee_right": [
+"Bee/bee_right.png",
+60.0,
+50.0
+],
+"Bee/bee_left": [
+"Bee/bee_left.png",
+60.0,
+50.0
+],
+"Heart/heart": [
+"Heart/heart.png",
+28,
+26
+],
+"GameOverPanel/game over": [
+"GameOverPanel/game_over.png",
+374.0,
+187.61
+],
+"GameOverPanel/win": [
+"GameOverPanel/win.png",
+374.0,
+187.61
+],
+"GameOverPanel/time": [
+"GameOverPanel/time.png",
+374.0,
+187.61
+],
+"LevelBadge/lv1": [
+"LevelBadge/lv1.png",
+96.0,
+38.0
+],
+"LevelBadge/lv2": [
+"LevelBadge/lv2.png",
+96.0,
+38.0
+],
+"LevelBadge/lv3": [
+"LevelBadge/lv3.png",
+96.0,
+38.0
+],
+"LevelBadge/lv4": [
+"LevelBadge/lv4.png",
+96.0,
+38.0
+],
+"LevelBadge/lv5": [
+"LevelBadge/lv5.png",
+96.0,
+38.0
+],
+"LevelBadge/lv6": [
+"LevelBadge/lv6.png",
+96.0,
+38.0
+],
+"LevelBadge/lv7": [
+"LevelBadge/lv7.png",
+96.0,
+38.0
+],
+"LevelBadge/lv8": [
+"LevelBadge/lv8.png",
+96.0,
+38.0
+],
+"LevelBadge/lv9": [
+"LevelBadge/lv9.png",
+96.0,
+38.0
+],
+"LevelBadge/lv10": [
+"LevelBadge/lv10.png",
+96.0,
+38.0
+],
+"LevelBadge/lv11": [
+"LevelBadge/lv11.png",
+96.0,
+38.0
+],
+"ProgressBar/p0": [
+"ProgressBar/p0.png",
+180.0,
+36.0
+],
+"ProgressBar/p1": [
+"ProgressBar/p1.png",
+180.0,
+36.0
+],
+"ProgressBar/p2": [
+"ProgressBar/p2.png",
+180.0,
+36.0
+],
+"ProgressBar/p3": [
+"ProgressBar/p3.png",
+180.0,
+36.0
+],
+"ProgressBar/p4": [
+"ProgressBar/p4.png",
+180.0,
+36.0
+],
+"ProgressBar/p5": [
+"ProgressBar/p5.png",
+180.0,
+36.0
+],
+"ProgressBar/p6": [
+"ProgressBar/p6.png",
+180.0,
+36.0
+],
+"ProgressBar/p7": [
+"ProgressBar/p7.png",
+180.0,
+36.0
+],
+"ProgressBar/p8": [
+"ProgressBar/p8.png",
+180.0,
+36.0
+],
+"ProgressBar/p9": [
+"ProgressBar/p9.png",
+180.0,
+36.0
+],
+"ProgressBar/p10": [
+"ProgressBar/p10.png",
+180.0,
+36.0
+],
+"ProgressBar/p11": [
+"ProgressBar/p11.png",
+180.0,
+36.0
+],
+"ProgressBar/p12": [
+"ProgressBar/p12.png",
+180.0,
+36.0
+],
+"ProgressBar/p13": [
+"ProgressBar/p13.png",
+180.0,
+36.0
+],
+"ProgressBar/p14": [
+"ProgressBar/p14.png",
+180.0,
+36.0
+],
+"ProgressBar/p15": [
+"ProgressBar/p15.png",
+180.0,
+36.0
+],
+"ProgressBar/p16": [
+"ProgressBar/p16.png",
+180.0,
+36.0
+],
+"ProgressBar/p17": [
+"ProgressBar/p17.png",
+180.0,
+36.0
+],
+"ProgressBar/p18": [
+"ProgressBar/p18.png",
+180.0,
+36.0
+],
+"ProgressBar/p19": [
+"ProgressBar/p19.png",
+180.0,
+36.0
+],
+"ProgressBar/p20": [
+"ProgressBar/p20.png",
+180.0,
+36.0
+],
+"TimeBar/t0": [
+"TimeBar/t0.png",
+180.0,
+28.0
+],
+"TimeBar/t1": [
+"TimeBar/t1.png",
+180.0,
+28.0
+],
+"TimeBar/t2": [
+"TimeBar/t2.png",
+180.0,
+28.0
+],
+"TimeBar/t3": [
+"TimeBar/t3.png",
+180.0,
+28.0
+],
+"TimeBar/t4": [
+"TimeBar/t4.png",
+180.0,
+28.0
+],
+"TimeBar/t5": [
+"TimeBar/t5.png",
+180.0,
+28.0
+],
+"TimeBar/t6": [
+"TimeBar/t6.png",
+180.0,
+28.0
+],
+"TimeBar/t7": [
+"TimeBar/t7.png",
+180.0,
+28.0
+],
+"TimeBar/t8": [
+"TimeBar/t8.png",
+180.0,
+28.0
+],
+"TimeBar/t9": [
+"TimeBar/t9.png",
+180.0,
+28.0
+],
+"TimeBar/t10": [
+"TimeBar/t10.png",
+180.0,
+28.0
+],
+"TimeBar/t11": [
+"TimeBar/t11.png",
+180.0,
+28.0
+],
+"TimeBar/t12": [
+"TimeBar/t12.png",
+180.0,
+28.0
+],
+"TimeBar/t13": [
+"TimeBar/t13.png",
+180.0,
+28.0
+],
+"TimeBar/t14": [
+"TimeBar/t14.png",
+180.0,
+28.0
+],
+"TimeBar/t15": [
+"TimeBar/t15.png",
+180.0,
+28.0
+],
+"TimeBar/t16": [
+"TimeBar/t16.png",
+180.0,
+28.0
+],
+"TimeBar/t17": [
+"TimeBar/t17.png",
+180.0,
+28.0
+],
+"TimeBar/t18": [
+"TimeBar/t18.png",
+180.0,
+28.0
+],
+"TimeBar/t19": [
+"TimeBar/t19.png",
+180.0,
+28.0
+],
+"TimeBar/t20": [
+"TimeBar/t20.png",
+180.0,
+28.0
+],
+"ScorePlaque/plaque": [
+"ScorePlaque/plaque.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_2_0": [
+"QuestHud/qf1_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_2_1": [
+"QuestHud/qf1_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_2_2": [
+"QuestHud/qf1_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_3_0": [
+"QuestHud/qf1_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_3_1": [
+"QuestHud/qf1_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_3_2": [
+"QuestHud/qf1_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_3_3": [
+"QuestHud/qf1_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_4_0": [
+"QuestHud/qf1_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_4_1": [
+"QuestHud/qf1_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_4_2": [
+"QuestHud/qf1_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_4_3": [
+"QuestHud/qf1_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf1_4_4": [
+"QuestHud/qf1_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_2_0": [
+"QuestHud/qf2_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_2_1": [
+"QuestHud/qf2_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_2_2": [
+"QuestHud/qf2_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_3_0": [
+"QuestHud/qf2_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_3_1": [
+"QuestHud/qf2_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_3_2": [
+"QuestHud/qf2_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_3_3": [
+"QuestHud/qf2_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_4_0": [
+"QuestHud/qf2_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_4_1": [
+"QuestHud/qf2_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_4_2": [
+"QuestHud/qf2_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_4_3": [
+"QuestHud/qf2_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf2_4_4": [
+"QuestHud/qf2_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_2_0": [
+"QuestHud/qf3_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_2_1": [
+"QuestHud/qf3_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_2_2": [
+"QuestHud/qf3_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_3_0": [
+"QuestHud/qf3_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_3_1": [
+"QuestHud/qf3_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_3_2": [
+"QuestHud/qf3_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_3_3": [
+"QuestHud/qf3_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_4_0": [
+"QuestHud/qf3_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_4_1": [
+"QuestHud/qf3_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_4_2": [
+"QuestHud/qf3_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_4_3": [
+"QuestHud/qf3_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf3_4_4": [
+"QuestHud/qf3_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_2_0": [
+"QuestHud/qf4_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_2_1": [
+"QuestHud/qf4_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_2_2": [
+"QuestHud/qf4_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_3_0": [
+"QuestHud/qf4_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_3_1": [
+"QuestHud/qf4_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_3_2": [
+"QuestHud/qf4_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_3_3": [
+"QuestHud/qf4_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_4_0": [
+"QuestHud/qf4_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_4_1": [
+"QuestHud/qf4_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_4_2": [
+"QuestHud/qf4_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_4_3": [
+"QuestHud/qf4_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf4_4_4": [
+"QuestHud/qf4_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_2_0": [
+"QuestHud/qf5_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_2_1": [
+"QuestHud/qf5_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_2_2": [
+"QuestHud/qf5_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_3_0": [
+"QuestHud/qf5_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_3_1": [
+"QuestHud/qf5_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_3_2": [
+"QuestHud/qf5_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_3_3": [
+"QuestHud/qf5_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_4_0": [
+"QuestHud/qf5_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_4_1": [
+"QuestHud/qf5_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_4_2": [
+"QuestHud/qf5_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_4_3": [
+"QuestHud/qf5_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf5_4_4": [
+"QuestHud/qf5_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_2_0": [
+"QuestHud/qf6_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_2_1": [
+"QuestHud/qf6_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_2_2": [
+"QuestHud/qf6_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_3_0": [
+"QuestHud/qf6_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_3_1": [
+"QuestHud/qf6_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_3_2": [
+"QuestHud/qf6_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_3_3": [
+"QuestHud/qf6_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_4_0": [
+"QuestHud/qf6_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_4_1": [
+"QuestHud/qf6_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_4_2": [
+"QuestHud/qf6_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_4_3": [
+"QuestHud/qf6_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf6_4_4": [
+"QuestHud/qf6_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_2_0": [
+"QuestHud/qf7_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_2_1": [
+"QuestHud/qf7_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_2_2": [
+"QuestHud/qf7_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_3_0": [
+"QuestHud/qf7_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_3_1": [
+"QuestHud/qf7_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_3_2": [
+"QuestHud/qf7_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_3_3": [
+"QuestHud/qf7_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_4_0": [
+"QuestHud/qf7_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_4_1": [
+"QuestHud/qf7_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_4_2": [
+"QuestHud/qf7_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_4_3": [
+"QuestHud/qf7_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf7_4_4": [
+"QuestHud/qf7_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_2_0": [
+"QuestHud/qf8_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_2_1": [
+"QuestHud/qf8_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_2_2": [
+"QuestHud/qf8_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_3_0": [
+"QuestHud/qf8_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_3_1": [
+"QuestHud/qf8_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_3_2": [
+"QuestHud/qf8_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_3_3": [
+"QuestHud/qf8_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_4_0": [
+"QuestHud/qf8_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_4_1": [
+"QuestHud/qf8_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_4_2": [
+"QuestHud/qf8_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_4_3": [
+"QuestHud/qf8_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf8_4_4": [
+"QuestHud/qf8_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_2_0": [
+"QuestHud/qf9_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_2_1": [
+"QuestHud/qf9_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_2_2": [
+"QuestHud/qf9_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_3_0": [
+"QuestHud/qf9_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_3_1": [
+"QuestHud/qf9_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_3_2": [
+"QuestHud/qf9_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_3_3": [
+"QuestHud/qf9_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_4_0": [
+"QuestHud/qf9_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_4_1": [
+"QuestHud/qf9_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_4_2": [
+"QuestHud/qf9_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_4_3": [
+"QuestHud/qf9_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf9_4_4": [
+"QuestHud/qf9_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_2_0": [
+"QuestHud/qf10_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_2_1": [
+"QuestHud/qf10_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_2_2": [
+"QuestHud/qf10_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_3_0": [
+"QuestHud/qf10_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_3_1": [
+"QuestHud/qf10_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_3_2": [
+"QuestHud/qf10_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_3_3": [
+"QuestHud/qf10_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_4_0": [
+"QuestHud/qf10_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_4_1": [
+"QuestHud/qf10_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_4_2": [
+"QuestHud/qf10_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_4_3": [
+"QuestHud/qf10_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf10_4_4": [
+"QuestHud/qf10_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_2_0": [
+"QuestHud/qf11_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_2_1": [
+"QuestHud/qf11_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_2_2": [
+"QuestHud/qf11_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_3_0": [
+"QuestHud/qf11_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_3_1": [
+"QuestHud/qf11_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_3_2": [
+"QuestHud/qf11_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_3_3": [
+"QuestHud/qf11_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_4_0": [
+"QuestHud/qf11_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_4_1": [
+"QuestHud/qf11_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_4_2": [
+"QuestHud/qf11_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_4_3": [
+"QuestHud/qf11_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf11_4_4": [
+"QuestHud/qf11_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_2_0": [
+"QuestHud/qf12_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_2_1": [
+"QuestHud/qf12_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_2_2": [
+"QuestHud/qf12_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_3_0": [
+"QuestHud/qf12_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_3_1": [
+"QuestHud/qf12_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_3_2": [
+"QuestHud/qf12_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_3_3": [
+"QuestHud/qf12_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_4_0": [
+"QuestHud/qf12_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_4_1": [
+"QuestHud/qf12_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_4_2": [
+"QuestHud/qf12_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_4_3": [
+"QuestHud/qf12_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf12_4_4": [
+"QuestHud/qf12_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_2_0": [
+"QuestHud/qf13_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_2_1": [
+"QuestHud/qf13_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_2_2": [
+"QuestHud/qf13_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_3_0": [
+"QuestHud/qf13_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_3_1": [
+"QuestHud/qf13_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_3_2": [
+"QuestHud/qf13_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_3_3": [
+"QuestHud/qf13_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_4_0": [
+"QuestHud/qf13_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_4_1": [
+"QuestHud/qf13_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_4_2": [
+"QuestHud/qf13_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_4_3": [
+"QuestHud/qf13_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf13_4_4": [
+"QuestHud/qf13_4_4.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_2_0": [
+"QuestHud/qf14_2_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_2_1": [
+"QuestHud/qf14_2_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_2_2": [
+"QuestHud/qf14_2_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_3_0": [
+"QuestHud/qf14_3_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_3_1": [
+"QuestHud/qf14_3_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_3_2": [
+"QuestHud/qf14_3_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_3_3": [
+"QuestHud/qf14_3_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_4_0": [
+"QuestHud/qf14_4_0.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_4_1": [
+"QuestHud/qf14_4_1.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_4_2": [
+"QuestHud/qf14_4_2.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_4_3": [
+"QuestHud/qf14_4_3.png",
+100.0,
+50.0
+],
+"QuestHud/qf14_4_4": [
+"QuestHud/qf14_4_4.png",
+100.0,
+50.0
+],
+"ComboBadge/x2": [
+"ComboBadge/x2.png",
+80.0,
+40.0
+],
+"ComboBadge/x3": [
+"ComboBadge/x3.png",
+80.0,
+40.0
+],
+"PowerStatus/pu1": [
+"PowerStatus/pu1.png",
+66.0,
+70.0
+],
+"PowerStatus/pu2": [
+"PowerStatus/pu2.png",
+66.0,
+70.0
+],
+"PauseButton/pause": [
+"PauseButton/pause.png",
+44.0,
+47.0
+],
+"PowerUp/pu1": [
+"PowerUp/pu1.png",
+66.0,
+70.0
+],
+"PowerUp/pu2": [
+"PowerUp/pu2.png",
+66.0,
+70.0
+],
+"PowerUp/pu3": [
+"PowerUp/pu3.png",
+66.0,
+70.0
+],
+"FreezeFx/freeze": [
+"FreezeFx/freeze.png",
+480.0,
+360.0
+],
+"RedFlash/flash": [
+"RedFlash/flash.png",
+480.0,
+360.0
+],
+"Boom/boom1": [
+"Boom/boom1.png",
+160.0,
+160.0
+],
+"Boom/boom2": [
+"Boom/boom2.png",
+160.0,
+160.0
+],
+"Boom/boom3": [
+"Boom/boom3.png",
+160.0,
+160.0
+],
+"Boom/boom4": [
+"Boom/boom4.png",
+160.0,
+160.0
+],
+"Boom/boom5": [
+"Boom/boom5.png",
+160.0,
+160.0
+],
+"Boom/boom6": [
+"Boom/boom6.png",
+160.0,
+160.0
+],
+"PointPop/plus10": [
+"PointPop/plus10.png",
+90.0,
+44.0
+],
+"PointPop/plus20": [
+"PointPop/plus20.png",
+90.0,
+44.0
+],
+"PointPop/plus30": [
+"PointPop/plus30.png",
+90.0,
+44.0
+],
+"PointPop/minus5": [
+"PointPop/minus5.png",
+90.0,
+44.0
+],
+"TutorialHand/hand": [
+"TutorialHand/hand.png",
+76.0,
+82.0
+],
+"Banner/intro_1": [
+"Banner/intro_1.png",
+480.0,
+360.0
+],
+"Banner/intro_2": [
+"Banner/intro_2.png",
+480.0,
+360.0
+],
+"Banner/intro_3": [
+"Banner/intro_3.png",
+480.0,
+360.0
+],
+"Banner/intro_4": [
+"Banner/intro_4.png",
+480.0,
+360.0
+],
+"Banner/intro_5": [
+"Banner/intro_5.png",
+480.0,
+360.0
+],
+"Banner/intro_6": [
+"Banner/intro_6.png",
+480.0,
+360.0
+],
+"Banner/intro_7": [
+"Banner/intro_7.png",
+480.0,
+360.0
+],
+"Banner/intro_8": [
+"Banner/intro_8.png",
+480.0,
+360.0
+],
+"Banner/intro_9": [
+"Banner/intro_9.png",
+480.0,
+360.0
+],
+"Banner/intro_10": [
+"Banner/intro_10.png",
+480.0,
+360.0
+],
+"Banner/intro_11": [
+"Banner/intro_11.png",
+480.0,
+360.0
+],
+"Banner/retry": [
+"Banner/retry.png",
+480.0,
+360.0
+],
+"ResultPanel/res_0": [
+"ResultPanel/res_0.png",
+480.0,
+360.0
+],
+"ResultPanel/res_1": [
+"ResultPanel/res_1.png",
+480.0,
+360.0
+],
+"ResultPanel/res_2": [
+"ResultPanel/res_2.png",
+480.0,
+360.0
+],
+"ResultPanel/res_3": [
+"ResultPanel/res_3.png",
+480.0,
+360.0
+],
+"ResultButton/btn_next": [
+"ResultButton/btn_next.png",
+78.0,
+81.0
+],
+"ResultButton/btn_replay": [
+"ResultButton/btn_replay.png",
+78.0,
+81.0
+],
+"Confetti/c1": [
+"Confetti/c1.png",
+16.0,
+16.0
+],
+"Confetti/c2": [
+"Confetti/c2.png",
+16.0,
+16.0
+],
+"Confetti/c3": [
+"Confetti/c3.png",
+16.0,
+16.0
+],
+"Confetti/c4": [
+"Confetti/c4.png",
+16.0,
+16.0
+],
+"Confetti/c5": [
+"Confetti/c5.png",
+16.0,
+16.0
+],
+"Confetti/c6": [
+"Confetti/c6.png",
+16.0,
+16.0
+],
+"Character/sq_a": [
+"Character/sq_a.png",
+77.5,
+74.0
+],
+"Character/sq_b": [
+"Character/sq_b.png",
+77.5,
+74.0
+],
+"Bubble/b1": [
+"Bubble/b1.png",
+246.0,
+72.0
+],
+"Bubble/b2": [
+"Bubble/b2.png",
+246.0,
+72.0
+],
+"Bubble/b3": [
+"Bubble/b3.png",
+76.0,
+55.0
+],
+"Bubble/b4": [
+"Bubble/b4.png",
+78.0,
+55.0
+],
+"Bubble/b5": [
+"Bubble/b5.png",
+246.0,
+72.0
+],
+"Bubble/b6": [
+"Bubble/b6.png",
+107.0,
+55.0
+],
+"Bubble/b7": [
+"Bubble/b7.png",
+240.0,
+55.0
+],
+"Bubble/b8": [
+"Bubble/b8.png",
+246.0,
+72.0
+],
+"Bubble/b9": [
+"Bubble/b9.png",
+246.0,
+89.0
+],
+"Bubble/b10": [
+"Bubble/b10.png",
+186.0,
+72.0
+],
+"Bubble/b11": [
+"Bubble/b11.png",
+186.0,
+72.0
+],
+"Bubble/b12": [
+"Bubble/b12.png",
+186.0,
+72.0
+],
+"Bubble/b13": [
+"Bubble/b13.png",
+186.0,
+72.0
+],
+"Bubble/b14": [
+"Bubble/b14.png",
+186.0,
+72.0
+],
+"Bubble/b15": [
+"Bubble/b15.png",
+186.0,
+72.0
+],
+"Bubble/b16": [
+"Bubble/b16.png",
+186.0,
+72.0
+],
+"Bubble/b17": [
+"Bubble/b17.png",
+186.0,
+72.0
+],
+"Bubble/b18": [
+"Bubble/b18.png",
+186.0,
+72.0
+],
+"Bubble/b19": [
+"Bubble/b19.png",
+186.0,
+72.0
+],
+"Bubble/b20": [
+"Bubble/b20.png",
+186.0,
+72.0
+],
+"Bubble/b21": [
+"Bubble/b21.png",
+186.0,
+72.0
+],
+"Bubble/b22": [
+"Bubble/b22.png",
+186.0,
+72.0
+],
+"Bubble/b23": [
+"Bubble/b23.png",
+186.0,
+72.0
+],
+"Bubble/b24": [
+"Bubble/b24.png",
+186.0,
+72.0
+],
+"Bubble/b25": [
+"Bubble/b25.png",
+181.0,
+55.0
+],
+"Bubble/b26": [
+"Bubble/b26.png",
+246.0,
+72.0
+],
+"Bubble/b27": [
+"Bubble/b27.png",
+186.0,
+72.0
+],
+"Bubble/b28": [
+"Bubble/b28.png",
+186.0,
+72.0
+],
+"Bubble/b29": [
+"Bubble/b29.png",
+186.0,
+72.0
+],
+"Bubble/b30": [
+"Bubble/b30.png",
+186.0,
+72.0
+],
+"Bubble/b31": [
+"Bubble/b31.png",
+171.0,
+55.0
+],
+"Bubble/b32": [
+"Bubble/b32.png",
+186.0,
+72.0
+],
+"Bubble/b33": [
+"Bubble/b33.png",
+184.0,
+55.0
+],
+"Bubble/b34": [
+"Bubble/b34.png",
+186.0,
+72.0
+],
+"Bubble/b35": [
+"Bubble/b35.png",
+164.0,
+55.0
+],
+"Bubble/b36": [
+"Bubble/b36.png",
+104.0,
+55.0
+],
+"Bubble/b37": [
+"Bubble/b37.png",
+130.0,
+55.0
+],
+"Bubble/b38": [
+"Bubble/b38.png",
+130.0,
+55.0
+],
+"Bubble/b39": [
+"Bubble/b39.png",
+186.0,
+72.0
+],
+"Bubble/b40": [
+"Bubble/b40.png",
+169.0,
+55.0
+],
+"Bubble/b41": [
+"Bubble/b41.png",
+186.0,
+72.0
+],
+"Bubble/b42": [
+"Bubble/b42.png",
+185.0,
+55.0
+],
+"Bubble/b43": [
+"Bubble/b43.png",
+246.0,
+72.0
+],
+"TrashCan/trash": [
+"TrashCan/trash.png",
+76.5,
+83.0
+],
+"GlowFx/glow_blue": [
+"GlowFx/glow_blue.png",
+130.0,
+90.0
+],
+"GlowFx/cross": [
+"GlowFx/cross.png",
+58.0,
+58.0
+],
+"ExtraButton/xl_0": [
+"ExtraButton/xl_0.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_1": [
+"ExtraButton/xl_1.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_2": [
+"ExtraButton/xl_2.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_3": [
+"ExtraButton/xl_3.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_4": [
+"ExtraButton/xl_4.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_5": [
+"ExtraButton/xl_5.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_6": [
+"ExtraButton/xl_6.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_7": [
+"ExtraButton/xl_7.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_8": [
+"ExtraButton/xl_8.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_9": [
+"ExtraButton/xl_9.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_10": [
+"ExtraButton/xl_10.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_11": [
+"ExtraButton/xl_11.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_12": [
+"ExtraButton/xl_12.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_13": [
+"ExtraButton/xl_13.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_14": [
+"ExtraButton/xl_14.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_15": [
+"ExtraButton/xl_15.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_16": [
+"ExtraButton/xl_16.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_17": [
+"ExtraButton/xl_17.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_18": [
+"ExtraButton/xl_18.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_19": [
+"ExtraButton/xl_19.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_20": [
+"ExtraButton/xl_20.png",
+404.0,
+42.0
+],
+"ExtraButton/xl_open": [
+"ExtraButton/xl_open.png",
+404.0,
+42.0
+],
+"SignBoard/sign": [
+"SignBoard/sign.png",
+320.0,
+52.0
+],
+"TitleScreen/title": [
+"TitleScreen/title.png",
+480.0,
+360.0
+],
+"PlayButton/play": [
+"PlayButton/play.png",
+200.0,
+80.0
+],
+"MenuPanel/menu": [
+"MenuPanel/menu.png",
+480.0,
+360.0
+],
+"HomeButton/home": [
+"HomeButton/home.png",
+44.0,
+47.0
+],
+"LevelButton/b1_0": [
+"LevelButton/b1_0.png",
+64.0,
+80.0
+],
+"LevelButton/b1_1": [
+"LevelButton/b1_1.png",
+64.0,
+80.0
+],
+"LevelButton/b1_2": [
+"LevelButton/b1_2.png",
+64.0,
+80.0
+],
+"LevelButton/b1_3": [
+"LevelButton/b1_3.png",
+64.0,
+80.0
+],
+"LevelButton/b2_0": [
+"LevelButton/b2_0.png",
+64.0,
+80.0
+],
+"LevelButton/b2_1": [
+"LevelButton/b2_1.png",
+64.0,
+80.0
+],
+"LevelButton/b2_2": [
+"LevelButton/b2_2.png",
+64.0,
+80.0
+],
+"LevelButton/b2_3": [
+"LevelButton/b2_3.png",
+64.0,
+80.0
+],
+"LevelButton/b3_0": [
+"LevelButton/b3_0.png",
+64.0,
+80.0
+],
+"LevelButton/b3_1": [
+"LevelButton/b3_1.png",
+64.0,
+80.0
+],
+"LevelButton/b3_2": [
+"LevelButton/b3_2.png",
+64.0,
+80.0
+],
+"LevelButton/b3_3": [
+"LevelButton/b3_3.png",
+64.0,
+80.0
+],
+"LevelButton/b4_0": [
+"LevelButton/b4_0.png",
+64.0,
+80.0
+],
+"LevelButton/b4_1": [
+"LevelButton/b4_1.png",
+64.0,
+80.0
+],
+"LevelButton/b4_2": [
+"LevelButton/b4_2.png",
+64.0,
+80.0
+],
+"LevelButton/b4_3": [
+"LevelButton/b4_3.png",
+64.0,
+80.0
+],
+"LevelButton/b5_0": [
+"LevelButton/b5_0.png",
+64.0,
+80.0
+],
+"LevelButton/b5_1": [
+"LevelButton/b5_1.png",
+64.0,
+80.0
+],
+"LevelButton/b5_2": [
+"LevelButton/b5_2.png",
+64.0,
+80.0
+],
+"LevelButton/b5_3": [
+"LevelButton/b5_3.png",
+64.0,
+80.0
+],
+"LevelButton/b6_0": [
+"LevelButton/b6_0.png",
+64.0,
+80.0
+],
+"LevelButton/b6_1": [
+"LevelButton/b6_1.png",
+64.0,
+80.0
+],
+"LevelButton/b6_2": [
+"LevelButton/b6_2.png",
+64.0,
+80.0
+],
+"LevelButton/b6_3": [
+"LevelButton/b6_3.png",
+64.0,
+80.0
+],
+"LevelButton/b7_0": [
+"LevelButton/b7_0.png",
+64.0,
+80.0
+],
+"LevelButton/b7_1": [
+"LevelButton/b7_1.png",
+64.0,
+80.0
+],
+"LevelButton/b7_2": [
+"LevelButton/b7_2.png",
+64.0,
+80.0
+],
+"LevelButton/b7_3": [
+"LevelButton/b7_3.png",
+64.0,
+80.0
+],
+"LevelButton/b8_0": [
+"LevelButton/b8_0.png",
+64.0,
+80.0
+],
+"LevelButton/b8_1": [
+"LevelButton/b8_1.png",
+64.0,
+80.0
+],
+"LevelButton/b8_2": [
+"LevelButton/b8_2.png",
+64.0,
+80.0
+],
+"LevelButton/b8_3": [
+"LevelButton/b8_3.png",
+64.0,
+80.0
+],
+"LevelButton/b9_0": [
+"LevelButton/b9_0.png",
+64.0,
+80.0
+],
+"LevelButton/b9_1": [
+"LevelButton/b9_1.png",
+64.0,
+80.0
+],
+"LevelButton/b9_2": [
+"LevelButton/b9_2.png",
+64.0,
+80.0
+],
+"LevelButton/b9_3": [
+"LevelButton/b9_3.png",
+64.0,
+80.0
+],
+"LevelButton/b10_0": [
+"LevelButton/b10_0.png",
+64.0,
+80.0
+],
+"LevelButton/b10_1": [
+"LevelButton/b10_1.png",
+64.0,
+80.0
+],
+"LevelButton/b10_2": [
+"LevelButton/b10_2.png",
+64.0,
+80.0
+],
+"LevelButton/b10_3": [
+"LevelButton/b10_3.png",
+64.0,
+80.0
+],
+"LevelButton/l1": [
+"LevelButton/l1.png",
+64.0,
+80.0
+],
+"LevelButton/l2": [
+"LevelButton/l2.png",
+64.0,
+80.0
+],
+"LevelButton/l3": [
+"LevelButton/l3.png",
+64.0,
+80.0
+],
+"LevelButton/l4": [
+"LevelButton/l4.png",
+64.0,
+80.0
+],
+"LevelButton/l5": [
+"LevelButton/l5.png",
+64.0,
+80.0
+],
+"LevelButton/l6": [
+"LevelButton/l6.png",
+64.0,
+80.0
+],
+"LevelButton/l7": [
+"LevelButton/l7.png",
+64.0,
+80.0
+],
+"LevelButton/l8": [
+"LevelButton/l8.png",
+64.0,
+80.0
+],
+"LevelButton/l9": [
+"LevelButton/l9.png",
+64.0,
+80.0
+],
+"LevelButton/l10": [
+"LevelButton/l10.png",
+64.0,
+80.0
+],
+"PausePanel/pause": [
+"PausePanel/pause.png",
+480.0,
+360.0
+],
+"MenuButton/minus": [
+"MenuButton/minus.png",
+40.0,
+43.0
+],
+"MenuButton/plus": [
+"MenuButton/plus.png",
+40.0,
+43.0
+],
+"MenuButton/resume": [
+"MenuButton/resume.png",
+64.0,
+67.0
+],
+"MenuButton/restart": [
+"MenuButton/restart.png",
+52.0,
+55.0
+],
+"MenuButton/levels": [
+"MenuButton/levels.png",
+52.0,
+55.0
+],
+"MenuButton/bar0": [
+"MenuButton/bar0.png",
+84.0,
+26.0
+],
+"MenuButton/bar1": [
+"MenuButton/bar1.png",
+84.0,
+26.0
+],
+"MenuButton/bar2": [
+"MenuButton/bar2.png",
+84.0,
+26.0
+],
+"MenuButton/bar3": [
+"MenuButton/bar3.png",
+84.0,
+26.0
+],
+"MenuButton/bar4": [
+"MenuButton/bar4.png",
+84.0,
+26.0
+],
+"MenuButton/bar5": [
+"MenuButton/bar5.png",
+84.0,
+26.0
+]
+},
+"lists": {
+"SayText": [
+"Hello, little explorer! Let's sort some fruits!",
+"Wow! You sorted all the fruits! Keep going!",
+"Good!",
+"Great!",
+"You're doing great! Keep going!",
+"Awesome!",
+"Oops! Let's try another basket!",
+"Throw the rotten fruits into the bin!",
+"Great job! Put the fresh fruits in the baskets, and throw the rotten fruits into the bin!",
+"Tap me to switch sides!",
+"How many fruits can I eat?",
+"Amazing! That's a strawberry!",
+"Amazing! That's a banana!",
+"Amazing! That's an orange!",
+"Amazing! That's an apple!",
+"Amazing! That's a watermelon!",
+"Amazing! That's a cherry!",
+"Amazing! That's a grape bunch!",
+"Amazing! That's a pineapple!",
+"Amazing! That's a carrot!",
+"Amazing! That's an avocado!",
+"Amazing! That's a pear!",
+"Amazing! That's a blueberry!",
+"Amazing! That's a kiwi!",
+"Amazing! That's a fig!",
+"Careful! Look at the picture on the basket!",
+"Not that one! Try again!",
+"Ouch! Watch out for the bees!",
+"Hurry up! Time is running out!",
+"Careful! Only one heart left!",
+"Wow! A golden fruit!",
+"Quest complete! You're a star!",
+"Let's go! You can do it!",
+"Don't give up! Try again!",
+"Combo! Keep it up!",
+"Fantastic!",
+"Super sorting!",
+"You're so fast!",
+"Wonderful! No mistakes!",
+"Wow! You're on fire!",
+"Perfect sorting! Great job!",
+"Wonderful! Keep it up!",
+"Incredible! You're a fruit superstar!"
+],
+"FruitNames": [
+"a strawberry",
+"a banana",
+"an orange",
+"an apple",
+"a watermelon",
+"a cherry",
+"a bunch of grapes",
+"a pineapple",
+"a carrot",
+"an avocado",
+"a pear",
+"a blueberry",
+"a kiwi",
+"a fig"
+],
+"BubX": [
+115.0,
+115.0,
+200.0,
+199.0,
+115.0,
+184.5,
+118.0,
+115.0,
+115.0,
+145.0,
+145.0,
+145.0,
+145.0,
+145.0,
+145.0,
+145.0,
+145.0,
+145.0,
+145.0,
+145.0,
+145.0,
+145.0,
+145.0,
+145.0,
+147.5,
+115.0,
+145.0,
+145.0,
+145.0,
+145.0,
+152.5,
+145.0,
+146.0,
+145.0,
+156.0,
+186.0,
+173.0,
+173.0,
+145.0,
+153.5,
+145.0,
+145.5,
+115.0
+],
+"BubY": [
+76.0,
+76.0,
+67.5,
+67.5,
+76.0,
+67.5,
+67.5,
+76.0,
+84.5,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+67.5,
+76.0,
+76.0,
+76.0,
+76.0,
+76.0,
+67.5,
+76.0,
+67.5,
+76.0,
+67.5,
+67.5,
+67.5,
+67.5,
+76.0,
+67.5,
+76.0,
+67.5,
+76.0
+],
+"BubT": [
+4,
+3.5,
+1.6,
+1.6,
+2.8,
+1.6,
+3,
+3.5,
+7,
+2.5,
+3,
+2.5,
+2.5,
+2.5,
+2.5,
+2.5,
+2.5,
+2.5,
+2.5,
+2.5,
+2.5,
+2.5,
+2.5,
+2.5,
+2.5,
+3,
+2.5,
+2.5,
+3,
+3,
+2.5,
+3,
+2.5,
+2.5,
+2.5,
+1.8,
+1.8,
+2,
+2.5,
+2.5,
+2.8,
+2.5,
+3
+],
+"PraiseIds": [
+3,
+4,
+5,
+6,
+36,
+37,
+38
+],
+"StreakIds": [
+39,
+40,
+41,
+42,
+43
+],
+"WrongIds": [
+7,
+26
+],
+"MusicVolMap": [
+0,
+2,
+3,
+5,
+8,
+14
+],
+"SfxVolMap": [
+0,
+20,
+35,
+50,
+75,
+100
+]
+}
+}

@@ -1,10 +1,10 @@
 # ========== Imports ==========
-import colorsys
 import json
 import math
 import os
 import random
 import sys
+import zipfile
 
 # ========== Paths and pygame ==========
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,19 +18,27 @@ except ImportError:
 
 # ========== Asset check ==========
 ASSETS = os.path.join(HERE, "assets")
+ASSET_VERSION = "3"
 
 
-def _ensure_assets():
-    need = os.path.join(ASSETS, "xl_0.png")
-    z = os.path.join(HERE, "assets.zip")
-    if not os.path.exists(need) and os.path.exists(z):
-        import zipfile
-        print("Unpacking images...")
-        with zipfile.ZipFile(z) as zf:
-            zf.extractall(HERE)
+def ensure_assets():
+    try:
+        with open(os.path.join(ASSETS, "version.txt"), encoding="utf-8") as f:
+            ready = f.read().strip() == ASSET_VERSION
+    except OSError:
+        ready = False
+    zpath = os.path.join(HERE, "assets.zip")
+    if not ready and os.path.exists(zpath):
+        print("Unpacking assets...")
+        with zipfile.ZipFile(zpath) as z:
+            z.extractall(HERE)
 
 
-_ensure_assets()
+ensure_assets()
+with open(os.path.join(ASSETS, "sprites.json"), encoding="utf-8") as f:
+    DATA = json.load(f)
+COSTUMES = DATA["costumes"]
+LISTS = DATA["lists"]
 SAVE_FILE = os.path.join(HERE, "save.json")
 
 # ========== Settings ==========
@@ -41,116 +49,255 @@ DT = 1.0 / FPS
 
 with open(os.path.join(HERE, "levels.json"), encoding="utf-8") as f:
     LEVELS = json.load(f)
-SHUFFLE_EVERY = [0, 28, 24, 20, 17, 14, 12, 10, 8, 7, 6]
 NUM_FRUITS = 14
 GOLD = 15
-EXTRA_NEED = 1500
 BONUS = 11
+EXTRA_NEED = 1500
 
-BUB_T = [4, 3.5, 1.6, 1.6, 2.8, 1.6, 3, 3.5, 7, 2.5, 3] + [2.5] * 14 + \
-        [3, 2.5, 2.5, 3, 3, 2.5, 3, 2.5, 2.5, 2.5, 1.8, 1.8, 2, 2.5, 2.5, 2.8, 2.5, 3]
-PRAISE_IDS = [3, 4, 5, 6, 36, 37, 38]
-STREAK_IDS = [39, 40, 41, 42, 43]
+FRUIT_COSTUMES = ["Strawberry", "Banana", "Orange", "Apple", "Watermelon", "Cherry",
+                  "F7", "F8", "F9", "F10", "F11", "F12", "F13", "F14", "Golden"]
+BASKET_COSTUMES = ["Strawberry", "Banana", "Orange", "Apple", "Watermelon",
+                   "B6", "B7", "B8", "B9", "B10", "B11", "B12", "B13", "B14"]
+SAY_TEXT = LISTS["SayText"]
+BUB_X = LISTS["BubX"]
+BUB_Y = LISTS["BubY"]
+BUB_T = LISTS["BubT"]
+PRAISE_IDS = LISTS["PraiseIds"]
+STREAK_IDS = LISTS["StreakIds"]
+WRONG_IDS = LISTS["WrongIds"]
+MUSIC_VOL = LISTS["MusicVolMap"]
+SFX_VOL = LISTS["SfxVolMap"]
+
+START_LAYERS = ["RedFlash", "FreezeFx", "Basket", "Fruit", "Bee", "Heart", "ScoreDigit", "GameOverPanel",
+                "LevelBadge", "ProgressBar", "TimeBar", "ScorePlaque", "HudDigit", "QuestHud", "ComboBadge",
+                "PowerStatus", "PauseButton", "PowerUp", "Boom", "PointPop", "DemoFruit", "TutorialHand",
+                "Banner", "ResultPanel", "ResultButton", "Confetti", "Character", "Bubble", "TrashCan",
+                "GlowFx", "ExtraButton", "SignBoard", "TotalDigit", "TitleScreen", "PlayButton", "MenuPanel",
+                "HomeButton", "LevelButton", "PausePanel", "MenuButton"]
 
 
-# ========== Coordinates ==========
+# ========== Scratch helpers ==========
 def sx(x):
-    return int(W / 2 + x * S)
+    return W / 2 + x * S
 
 
 def sy(y):
-    return int(H / 2 - y * S)
+    return H / 2 - y * S
+
+
+def stage_xy(pos):
+    return (pos[0] - W / 2) / S, (H / 2 - pos[1]) / S
+
+
+def rnd(a, b):
+    lo, hi = min(a, b), max(a, b)
+    if float(lo).is_integer() and float(hi).is_integer():
+        return random.randint(int(lo), int(hi))
+    return random.uniform(lo, hi)
+
+
+def ssin(deg):
+    return math.sin(math.radians(deg))
+
+
+def hit_chance(percent):
+    return not rnd(1, 100) > percent
 
 
 # ========== Images ==========
-_img_cache = {}
-_mask_cache = {}
-_bright_cache = {}
-_rot_cache = {}
+_base = {}
+_scaled = {}
+_masks = {}
+_fonts = {}
 
 
-def img(name, scale=1.0):
-    key = (name, round(scale, 3))
-    if key not in _img_cache:
+def load_png(rel):
+    if rel not in _base:
+        _base[rel] = pygame.image.load(os.path.join(ASSETS, "sprites", rel)).convert_alpha()
+    return _base[rel]
+
+
+def costume_surface(sprite, name, size=100, bright=0, variant=None):
+    key = (sprite, name, round(size, 1), int(round(bright)), variant)
+    if key in _scaled:
+        return _scaled[key]
+    rel, cx, cy = COSTUMES[sprite + "/" + name]
+    if variant:
+        rel = rel[:-4] + "_" + variant + ".png"
+    surf = load_png(rel)
+    k = size / 100.0
+    if abs(k - 1) > 0.001:
+        surf = pygame.transform.smoothscale(surf, (max(1, round(surf.get_width() * k)), max(1, round(surf.get_height() * k))))
+    b = int(round(bright * 255 / 100))
+    if b:
+        surf = surf.copy()
+        flag = pygame.BLEND_RGB_ADD if b > 0 else pygame.BLEND_RGB_SUB
+        surf.fill((abs(b), abs(b), abs(b)), special_flags=flag)
+    _scaled[key] = (surf, cx * k, cy * k)
+    return _scaled[key]
+
+
+def get_font(names, px, bold=True):
+    key = (names, px, bold)
+    if key not in _fonts:
         path = None
-        for ext in ("png", "jpg"):
-            p = os.path.join(ASSETS, name + "." + ext)
-            if os.path.exists(p):
-                path = p
+        for n in names.split(","):
+            path = pygame.font.match_font(n.strip(), bold=bold)
+            if path:
                 break
+        f = pygame.font.Font(path, px)
         if path is None:
-            raise FileNotFoundError("Missing image: " + name)
-        s = pygame.image.load(path).convert_alpha()
-        if abs(scale - 1.0) > 0.001:
-            s = pygame.transform.smoothscale(s, (max(1, int(s.get_width() * scale)), max(1, int(s.get_height() * scale))))
-        _img_cache[key] = s
-    return _img_cache[key]
+            f.set_bold(bold)
+        _fonts[key] = f
+    return _fonts[key]
 
 
-def mask_of(name, scale):
-    key = (name, round(scale, 3))
-    if key not in _mask_cache:
-        _mask_cache[key] = pygame.mask.from_surface(img(name, scale), 40)
-    return _mask_cache[key]
+def digit_surface(ch, size):
+    key = ("digit", ch, round(size, 1))
+    if key not in _scaled:
+        k = 2 * size / 100.0
+        font = get_font("arial,liberationsans,dejavusans", max(6, round(40 * k)))
+        glyph = font.render(ch, True, (74, 47, 23))
+        cx = glyph.get_width() / 2
+        cy = font.get_ascent() - 14 * k
+        _scaled[key] = (glyph, cx, cy)
+    return _scaled[key]
 
 
-def bright(name, scale, amount=70):
-    key = (name, round(scale, 3), amount)
-    if key not in _bright_cache:
-        s = img(name, scale).copy()
-        s.fill((amount, amount, amount, 0), special_flags=pygame.BLEND_RGBA_ADD)
-        _bright_cache[key] = s
-    return _bright_cache[key]
+def panel_surface(name):
+    key = ("panel", name)
+    if key not in _scaled:
+        base, cx, cy = costume_surface("GameOverPanel", name)
+        surf = base.copy()
+        title = {"win": "YOU WIN!", "time": "TIME'S UP!", "game over": "GAME OVER"}[name]
+        label = "Eaten:" if name == "time" else "Score:"
+        big = get_font("trebuchetms,arialroundedmtbold,arial,dejavusans", 92)
+        small = get_font("trebuchetms,arialroundedmtbold,arial,dejavusans", 68)
+        dark = big.render(title, True, (74, 47, 23))
+        light = big.render(title, True, (255, 243, 214))
+        base_y = cy - 38.8 * 2 - big.get_ascent()
+        x0 = cx - 6 * 2 - dark.get_width() / 2
+        for a in range(0, 360, 20):
+            surf.blit(dark, (x0 + 7 * math.cos(math.radians(a)), base_y + 7 * math.sin(math.radians(a))))
+        surf.blit(dark, (x0, base_y))
+        surf.blit(light, (cx - 4 * 2 - light.get_width() / 2, base_y))
+        lab = small.render(label, True, (63, 122, 74))
+        surf.blit(lab, (cx - 109 * 2, cy + 46.2 * 2 - small.get_ascent()))
+        _scaled[key] = (surf, cx, cy)
+    return _scaled[key]
 
 
-def rotten(name, scale):
-    key = (name, round(scale, 3))
-    if key not in _rot_cache:
-        s = img(name, scale).copy()
-        s.fill((120, 160, 70, 255), special_flags=pygame.BLEND_RGBA_MULT)
-        _rot_cache[key] = s
-    return _rot_cache[key]
+def surface_mask(key, surf):
+    if key not in _masks:
+        _masks[key] = pygame.mask.from_surface(surf, 10)
+    return _masks[key]
 
 
-def draw(screen, name, x, y, scale=1.0, alpha=255, surf=None):
-    s = surf if surf is not None else img(name, scale)
-    if alpha < 255:
-        s = s.copy()
-        s.set_alpha(max(0, int(alpha)))
-    r = s.get_rect(center=(sx(x), sy(y)))
-    screen.blit(s, r)
-    return r
+class Look:
+    __slots__ = ("sprite", "costume", "x", "y", "size", "ghost", "bright", "variant", "kind", "click")
+
+    def __init__(self, sprite, costume, x, y, size=100, ghost=0, bright=0, variant=None, kind="costume", click=None):
+        self.sprite = sprite
+        self.costume = costume
+        self.x = x
+        self.y = y
+        self.size = size
+        self.ghost = ghost
+        self.bright = bright
+        self.variant = variant
+        self.kind = kind
+        self.click = click
+
+    def surface(self):
+        if self.kind == "digit":
+            return digit_surface(self.costume, self.size), ("digit", self.costume, round(self.size, 1))
+        if self.kind == "panel":
+            return panel_surface(self.costume), ("panel", self.costume)
+        key = (self.sprite, self.costume, round(self.size, 1), int(round(self.bright)), self.variant)
+        return costume_surface(self.sprite, self.costume, self.size, self.bright, self.variant), key
+
+    def draw(self, screen):
+        if self.ghost >= 100:
+            return
+        (surf, cx, cy), _ = self.surface()
+        if self.ghost > 0:
+            surf = surf.copy()
+            surf.set_alpha(round(255 * (1 - self.ghost / 100.0)))
+        screen.blit(surf, (round(sx(self.x) - cx), round(sy(self.y) - cy)))
+
+    def hit(self, mx, my):
+        (surf, cx, cy), key = self.surface()
+        lx = int(mx - (sx(self.x) - cx))
+        ly = int(my - (sy(self.y) - cy))
+        if 0 <= lx < surf.get_width() and 0 <= ly < surf.get_height():
+            return bool(surface_mask(key, surf).get_at((lx, ly)))
+        return False
 
 
 # ========== Sounds ==========
-class Sounds:
-    def __init__(self):
+class Audio:
+    SFX = ("Confirm", "Pop", "Oops", "Boing", "Yay", "Poof", "Ding", "Sparkle", "Power")
+
+    def __init__(self, save):
         self.ok = False
-        self.snd = {}
+        self.sfx = {}
+        self.voices = {}
+        self.music_step = save.get("music_step", 3)
+        self.sfx_step = save.get("sfx_step", 3)
+        self.voice_mode = save.get("voice_mode", 1)
         try:
             pygame.mixer.init()
-            for n in ("Confirm", "Pop", "Oops", "Boing", "Yay", "Poof", "Ding", "Sparkle", "Power"):
-                p = os.path.join(ASSETS, "snd_" + n + ".wav")
+            pygame.mixer.set_num_channels(16)
+            pygame.mixer.set_reserved(1)
+            self.voice_channel = pygame.mixer.Channel(0)
+            for n in self.SFX:
+                p = os.path.join(ASSETS, "sounds", n + ".ogg")
                 if os.path.exists(p):
-                    s = pygame.mixer.Sound(p)
-                    s.set_volume(0.6)
-                    self.snd[n] = s
+                    self.sfx[n] = pygame.mixer.Sound(p)
+            music = os.path.join(ASSETS, "sounds", "music.ogg")
+            if os.path.exists(music):
+                pygame.mixer.music.load(music)
+                pygame.mixer.music.play(-1)
             self.ok = True
+            self.apply_volume()
         except Exception as e:
-            print("Could not load sound:", e)
+            print("Could not start sound:", e)
 
-    def play(self, n):
-        if self.ok and n in self.snd:
-            self.snd[n].play()
+    def apply_volume(self):
+        if not self.ok:
+            return
+        for s in self.sfx.values():
+            s.set_volume(SFX_VOL[self.sfx_step] / 100.0)
+        pygame.mixer.music.set_volume(MUSIC_VOL[self.music_step] / 100.0)
+
+    def play(self, name):
+        if self.ok and name in self.sfx:
+            self.sfx[name].play()
+
+    def voice_sound(self, sid):
+        key = (self.voice_mode, sid)
+        if key not in self.voices:
+            p = os.path.join(ASSETS, "voice", str(self.voice_mode), "%d.ogg" % sid)
+            self.voices[key] = pygame.mixer.Sound(p) if os.path.exists(p) else None
+        return self.voices[key]
+
+    def speak(self, sid):
+        if not self.ok:
+            return 0.0
+        snd = self.voice_sound(sid)
+        if snd is None:
+            return 0.0
+        self.voice_channel.play(snd)
+        return snd.get_length()
 
 
 # ========== Save data ==========
 def load_save():
-    data = {"unlocked": 1, "stars": [0] * 10, "best_sum": 0, "best_extra": 0}
+    data = {"unlocked": 1, "stars": [0] * 10, "best_sum": 0, "best_extra": 0,
+            "music_step": 3, "sfx_step": 3, "voice_mode": 1}
     try:
         with open(SAVE_FILE, encoding="utf-8") as f:
-            d = json.load(f)
-        data.update(d)
+            data.update(json.load(f))
         data["stars"] = (list(data["stars"]) + [0] * 10)[:10]
     except Exception:
         pass
@@ -166,255 +313,310 @@ def write_save(data):
 
 
 # ========== Game objects ==========
+class Task:
+    __slots__ = ("left", "fn", "tag", "cancelled")
+
+    def __init__(self, left, fn, tag):
+        self.left = left
+        self.fn = fn
+        self.tag = tag
+        self.cancelled = False
+
+
 class Fruit:
-    scale = 1.2
-
-    def __init__(self, game, x, ftype, is_rotten):
-        self.g = game
-        self.type = ftype
-        self.x = x
-        self.y = 118.0
-        self.base_x = x
-        self.phase = random.uniform(0, 360)
-        self.held = False
-        self.land = game.clock
-        self.glide = None
-        self.alpha = 0
-        self.dead = False
-        self.rotten = is_rotten
+    def __init__(self, game, slot):
+        g = game
+        L = g.L
+        self.g = g
+        t = g.pick[rnd(1, L["nfruit"]) - 1]
+        if hit_chance(L["gold"]):
+            t = GOLD
+        self.type = t
+        self.rotten = hit_chance(L["rotc"]) and t != GOLD
         self.penalized = False
-        if is_rotten:
-            game.on_rot_first()
-
-    @property
-    def name(self):
-        return "fruit_%d" % self.type
-
-    def hit(self, mx, my):
-        s = img(self.name, self.scale)
-        r = s.get_rect(center=(sx(self.x), sy(self.y)))
-        if not r.collidepoint(mx, my):
-            return False
-        m = mask_of(self.name, self.scale)
-        return bool(m.get_at((mx - r.x, my - r.y)))
+        self.held = False
+        self.gliding = None
+        self.dead = False
+        self.land = g.clock
+        self.color = 0
+        self.bright = 0
+        self.ghost = 100
+        if self.rotten:
+            self.color = 60
+            self.bright = -25
+            g.rot_first()
+        self.x = -105 + (slot - 1) * 85 + rnd(0, 55)
+        self.y = 118.0
+        self.base_x = self.x
+        self.phase = rnd(0, 360)
 
     def update(self):
         g = self.g
         L = g.L
-        if self.held:
-            self.alpha = 255
-            return
-        if self.glide is not None:
-            tgt, left = self.glide
-            self.y += (tgt - self.y) / max(1, left)
-            left -= 1
-            self.glide = None if left <= 0 else (tgt, left)
-            self.alpha = 255
-            if self.glide is None:
-                self.base_x = self.x
-                self.phase = -self.y * 1.5
-            return
-        if self.y > -90:
-            self.y -= L["speed"]
-            if L["zig"]:
-                self.x = self.base_x + 30 * math.sin(math.radians(self.y * 1.5 + self.phase))
-            if self.y > 105:
-                ghost = (self.y - 105) * 5
-            elif L["fog"]:
-                ghost = (self.y + 90) * 0.27
+        if self.gliding is not None:
+            x0, y0, frame = self.gliding
+            frame += 1
+            p = min(1.0, frame / 12.0)
+            self.y = y0 + (0 - y0) * p
+            if p >= 1:
+                self.gliding = None
+                self.after_drop()
             else:
-                ghost = 0
-            self.alpha = 255 * (1 - min(100, ghost) / 100)
-            self.land = g.clock
-        else:
-            self.alpha = 255
-            if not self.penalized:
-                late = g.clock - self.land > L["rottime"]
-                if self.rotten or late:
-                    if self.type == GOLD or g.level == BONUS:
-                        self.dead = True
-                        g.snd.play("Pop")
-                    else:
+                self.gliding = (x0, y0, frame)
+        elif not self.held and not g.paused:
+            if self.y > -90:
+                self.y -= L["speed"]
+                if self.y > 105:
+                    self.ghost = (self.y - 105) * 5
+                elif L["fog"] == 0:
+                    self.ghost = 0
+                if L["zig"] == 1:
+                    self.x = self.base_x + 30 * ssin(self.y * 1.5 + self.phase)
+                if L["fog"] == 1:
+                    self.ghost = (self.y + 90) * 0.27
+                self.land = g.clock
+            else:
+                self.ghost = 0
+                if not self.penalized:
+                    if not self.rotten and g.clock - self.land > L["rottime"] - 1.5 and self.type != GOLD:
+                        self.color = 60
+                    if self.rotten or g.clock - self.land > L["rottime"]:
+                        if self.type == GOLD or g.level == BONUS:
+                            g.audio.play("Pop")
+                            self.dead = True
+                            return
                         self.rotten = True
                         self.penalized = True
+                        self.color = 60
+                        self.bright = -25
                         if L["rotpen"] > 0:
                             g.score -= L["rotpen"]
-                            g.add_popup(self.x, self.y + 30, "minus5")
+                            g.add_pop(self.x, self.y + 30, "minus%d" % L["rotpen"])
                         g.combo = 0
                         g.mult = 1
                         g.mistakes += 1
-                        g.on_rot_first()
+                        g.rot_first()
+        if self.type == GOLD:
+            self.bright = 18 * ssin(g.clock * 400)
 
-    def draw(self, screen):
-        s = img(self.name, self.scale)
-        if self.rotten:
-            s = rotten(self.name, self.scale)
-        elif self.type == GOLD:
-            b = int(18 * math.sin(math.radians(self.g.clock * 400)))
-            if b > 0:
-                s = bright(self.name, self.scale, b * 3)
-        draw(screen, self.name, self.x, self.y, self.scale, self.alpha, surf=s)
+    def grab(self):
+        g = self.g
+        if g.holding or g.game_over or g.paused or self.gliding is not None:
+            return
+        g.holding = self
+        self.held = True
+        if not self.rotten:
+            self.color = 0
+        self.ghost = 0
+
+    def drop(self):
+        g = self.g
+        g.holding = None
+        if self.y < -108:
+            sp = 400 / (g.L["nbask"] - 1)
+            slot = int(math.floor((self.x + 200 + sp / 2) / sp)) + 1
+            slot = max(1, min(g.L["nbask"], slot))
+            glow_x = -200 + (slot - 1) * sp
+            if not self.rotten and (g.order[slot - 1] == self.type or self.type == GOLD):
+                g.on_correct(self, glow_x)
+                self.dead = True
+                return
+            g.on_wrong(self, glow_x)
+            self.gliding = (self.x, self.y, 0)
+            return
+        if self.rotten and -100 < self.y < -8 and abs(self.x - g.trash_x) < 45:
+            g.trash_ok()
+            g.audio.play("Ding")
+            self.dead = True
+            return
+        self.after_drop()
+
+    def after_drop(self):
+        self.land = self.g.clock
+        self.base_x = self.x
+        self.phase = -self.y * 1.5
+        self.held = False
+
+    def look(self):
+        variant = None
+        if self.type != GOLD and self.color:
+            variant = "rot" if self.bright < 0 else "warn"
+        bright = self.bright if self.type == GOLD else 0
+        return Look("Fruit", FRUIT_COSTUMES[self.type - 1], self.x, self.y, 120, self.ghost, bright, variant,
+                    click=self.grab)
 
 
 class Bee:
     def __init__(self, game, dirk):
         self.g = game
         L = game.L
-        self.bf = random.randint(85, 125) / 100.0
-        spd = (L["speed"] + 0.8) * self.bf
-        self.vert = 0
-        self.base_y = random.randint(-40, 40)
-        self.base_x = random.randint(-100, 150)
+        self.ghost = 0
+        bf = rnd(85, 125) / 100.0
+        v = (L["speed"] + 0.8) * bf
+        self.base_y = rnd(-40, 40)
+        self.base_x = rnd(-100, 150)
+        self.vert = False
         if dirk == 1:
-            self.name = "bee_right"
+            self.costume = "bee_right"
             self.x, self.y = -250.0, float(self.base_y)
-            self.v = spd
-            self.steps = math.ceil(540 / spd)
+            self.v = v
+            self.steps = math.ceil(540 / v)
         elif dirk == 2:
-            self.name = "bee_left"
+            self.costume = "bee_left"
             self.x, self.y = 250.0, float(self.base_y)
-            self.v = -spd
-            self.steps = math.ceil(540 / spd)
+            self.v = -v
+            self.steps = math.ceil(540 / v)
         else:
-            self.name = "bee_right"
-            self.vert = 1
+            self.costume = "bee_right"
+            self.vert = True
             self.x, self.y = float(self.base_x), 125.0
-            self.v = -spd
-            self.steps = math.ceil(320 / spd)
-        self.alpha = 255
+            self.ghost = 100
+            self.v = -v
+            self.steps = math.ceil(320 / v)
         self.dead = False
 
     def update(self):
-        if self.vert == 0:
+        if self.g.paused:
+            return
+        if not self.vert:
             self.x += self.v
-            self.y = self.base_y + 12 * math.sin(math.radians(self.x * 4))
-            self.alpha = 255
+            self.y = self.base_y + 12 * ssin(self.x * 4)
         else:
             self.y += self.v
-            self.x = self.base_x + 14 * math.sin(math.radians(self.y * 4))
-            self.alpha = 255 * (1 - min(100, max(0, (self.y - 105) * 5)) / 100)
+            self.x = self.base_x + 14 * ssin(self.y * 4)
+            self.ghost = (self.y - 105) * 5 if self.y > 105 else 0
         self.steps -= 1
         if self.steps < 1:
             self.dead = True
 
-    def hit(self, mx, my):
-        s = img(self.name)
-        r = s.get_rect(center=(sx(self.x), sy(self.y)))
-        if not r.collidepoint(mx, my):
-            return False
-        return bool(mask_of(self.name, 1.0).get_at((mx - r.x, my - r.y)))
+    def clicked(self):
+        g = self.g
+        if g.game_over or g.paused:
+            return
+        g.lives -= 1
+        g.combo = 0
+        g.mult = 1
+        g.mistakes += 1
+        g.say(30 if g.lives == 1 else 28)
+        g.boom(self.x, self.y)
+        g.audio.play("Poof")
+        g.audio.play("Boing")
+        self.dead = True
 
-    def draw(self, screen):
-        draw(screen, self.name, self.x, self.y, 1.0, self.alpha)
+    def look(self):
+        return Look("Bee", self.costume, self.x, self.y, 100, self.ghost, click=self.clicked)
 
 
 class PowerUp:
     def __init__(self, game):
         self.g = game
-        self.ptype = random.randint(1, 3)
+        self.ptype = rnd(1, 3)
         if self.ptype == 3 and game.lives >= 3:
-            self.ptype = random.randint(1, 2)
-        self.x = random.uniform(-105, 160)
+            self.ptype = rnd(1, 2)
+        self.x = rnd(-105, 160)
         self.y = 118.0
         self.land = game.clock
-        self.alpha = 0
+        self.ghost = 100
         self.dead = False
-
-    @property
-    def name(self):
-        return "pu%d" % self.ptype
 
     def update(self):
         g = self.g
+        if g.paused:
+            return
         if self.y > -75:
             self.y -= g.L["speed"] * 0.8
-            self.alpha = 255 * (1 - min(100, max(0, (self.y - 105) * 5)) / 100)
+            self.ghost = (self.y - 105) * 5 if self.y > 105 else 0
             self.land = g.clock
+        elif g.clock - self.land > 4:
+            self.dead = True
+
+    def clicked(self):
+        g = self.g
+        if g.game_over or g.paused:
+            return
+        if self.ptype == 1:
+            g.freeze_left = 5.0
+        elif self.ptype == 2:
+            g.bee_shield = 8.0
+            g.bees = []
+        elif g.lives < 3:
+            g.lives += 1
         else:
-            self.alpha = 255
-            if g.clock - self.land > 4:
-                self.dead = True
+            g.score += 20
+            g.add_pop(self.x, self.y + 30, "plus20")
+        g.audio.play("Power")
+        self.dead = True
 
-    def hit(self, mx, my):
-        s = img(self.name)
-        r = s.get_rect(center=(sx(self.x), sy(self.y)))
-        return r.collidepoint(mx, my) and bool(mask_of(self.name, 1.0).get_at((mx - r.x, my - r.y)))
-
-    def draw(self, screen):
-        draw(screen, self.name, self.x, self.y, 1.0, self.alpha)
+    def look(self):
+        return Look("PowerUp", "pu%d" % self.ptype, self.x, self.y, 100, self.ghost, click=self.clicked)
 
 
 class Confetti:
-    COLORS = [(255, 90, 90), (255, 200, 60), (90, 200, 120), (90, 160, 255), (230, 110, 230)]
-
     def __init__(self):
-        self.x = random.uniform(-230, 230)
-        self.y = random.uniform(180, 260)
-        self.vy = random.uniform(2, 5)
-        self.vx = random.uniform(-1, 1)
-        self.c = random.choice(self.COLORS)
-        self.w = random.randint(6, 12)
+        self.x = rnd(-230, 230)
+        self.y = rnd(170, 230)
+        self.c = rnd(1, 6)
+        self.size = rnd(70, 130)
+        self.fall = rnd(3, 6)
+        self.drift = rnd(-20, 20) / 10.0
 
     def update(self):
-        self.x += self.vx
-        self.y -= self.vy
-        return self.y > -190
+        self.y -= self.fall
+        self.x += self.drift
+        self.c = self.c % 6 + 1
+        return self.y >= -160
 
-    def draw(self, screen):
-        pygame.draw.rect(screen, self.c, (sx(self.x), sy(self.y), self.w, self.w + 4))
+    def look(self):
+        return Look("Confetti", "c%d" % self.c, self.x, self.y, self.size)
 
 
 # ========== Game ==========
 class Game:
-    TUT_DEMO = 3.0
-
     def __init__(self):
+        pygame.mixer.pre_init(44100, -16, 2, 512)
         pygame.init()
         pygame.display.set_caption("Fruit Sorting Kids")
         self.screen = pygame.display.set_mode((W, H), pygame.SCALED | pygame.RESIZABLE)
         self.clk = pygame.time.Clock()
-        self.snd = Sounds()
-        self.font_big = pygame.font.Font(None, 64)
-        self.font = pygame.font.Font(None, 40)
-        self.font_small = pygame.font.Font(None, 28)
+        self.backdrop = pygame.image.load(os.path.join(ASSETS, "stage", "backdrop.jpg")).convert()
+        self.bonus_frames = {}
         self.save = load_save()
-        self.state = "title"
-        self.t = 0.0
+        self.audio = Audio(self.save)
+        self.layers = list(START_LAYERS)
+        self.tasks = []
+        self.clock = 0.0
         self.level = 1
         self.score = 0
         self.score_at_start = 0
+        self.target = 0
+        self.level_time = 0
+        self.time = 0
         self.char_side = 1
+        self.hop = 0
+        self.hop_frames = []
         self.tut_done = False
         self.menu_said = False
         self.rot_seen = 0
-        self.hop = 0.0
         self.pick = [1, 2, 3, 4, 5]
-        self.order = [1, 2, 3, 4, 5]
-        self.bubble_id = None
+        self.order = [1, 1, 1, 1, 1]
+        self.basket_bright = [0, 0, 0, 0, 0]
+        self.speaking = False
+        self.speak_left = 0.0
+        self.pending = 0
+        self.bubble = None
         self.bubble_left = 0.0
-        self.pending_say = 0
-        self.reset_play_vars()
-        self.confetti = []
-        self.result_stars = 0
-        self.result_time = 0.0
-        self.shown_stars = 0
-        self.paused = False
-        self.fail_timer = 0
-        self.intro_timer = 0
-        self.win_timer = 0
-        self.extra_timer = 0
-        self.tut_t = 0.0
-        self.pause_buttons = []
+        self.stage_color = 0
+        self.stage_color_tick = 0
+        self.reset_level_vars()
+        self.show_title()
 
     # ----- Helpers -----
-    def reset_play_vars(self):
-        self.clock = 0.0
+    def reset_level_vars(self):
         self.fruits = []
         self.bees = []
         self.powers = []
-        self.pending = []
-        self.popups = []
-        self.booms = []
+        self.pops = []
+        self.confetti = []
         self.lives = 3
         self.combo = 0
         self.mult = 1
@@ -422,249 +624,439 @@ class Game:
         self.eaten = 0
         self.corr_streak = 0
         self.wrong_streak = 0
-        self.held = None
-        self.glows = []
-        self.spawn_cd = 1.0
-        self.bee_cd = 2.0
-        self.power_cd = 9999
-        self.bee_burst_left = 0
-        self.bee_burst_cd = 0.0
-        self.bee_dir = 1
-        self.last_shuffle = 0.0
-        self.warn_left = 0
-        self.freeze_left = 0.0
-        self.bee_shield = 0.0
-        self.time_warned = False
         self.quest_type = 0
         self.quest_count = 0
         self.quest_done = 0
         self.quest_complete = False
-        self.trash_pulse = 0
-        self.flash_left = 0
+        self.freeze_left = 0.0
+        self.bee_shield = 0.0
+        self.holding = None
+        self.game_over = True
+        self.paused = False
+        self.in_menu = False
+        self.title_on = False
+        self.state = "none"
+        self.time_warned = False
+        self.last_shuffle = 0.0
+        self.banner = None
+        self.panel = None
+        self.panel_digits = False
+        self.result_costume = None
+        self.result_buttons = None
+        self.result_choice = 0
+        self.glow = None
+        self.boom_anim = None
+        self.flash = []
+        self.trash_size = 80
+        self.combo_size = []
+        self.demo = None
+        self.hand = None
 
     @property
     def L(self):
         return LEVELS[self.level - 1]
 
     @property
-    def target(self):
-        return self.score_at_start + self.L["target"]
-
-    @property
     def trash_x(self):
-        return -self.char_side * 205
+        return self.char_side * -205
 
-    def time_left(self):
-        return self.L["time"] - int(self.clock)
+    def after(self, seconds, fn, tag="fx"):
+        self.tasks.append(Task(seconds, fn, tag))
+
+    def cancel(self, *tags):
+        for t in self.tasks:
+            if t.tag in tags:
+                t.cancelled = True
+        self.tasks = [t for t in self.tasks if not t.cancelled]
+
+    def run_tasks(self):
+        due = []
+        for t in self.tasks:
+            t.left -= DT
+            if t.left <= 1e-9:
+                due.append(t)
+        self.tasks = [t for t in self.tasks if t not in due]
+        for t in due:
+            if not t.cancelled:
+                t.fn()
+
+    def to_front(self, name):
+        self.layers.remove(name)
+        self.layers.append(name)
+
+    def add_pop(self, x, y, name):
+        self.pops.append([x, y, name, 0])
+        self.to_front("PointPop")
+
+    def boom(self, x, y):
+        self.to_back("RedFlash")
+        self.flash = [15 + 10 * i for i in range(9)]
+        self.after(0.03, lambda: self.start_boom(x, y))
+
+    def to_back(self, name):
+        self.layers.remove(name)
+        self.layers.insert(0, name)
+
+    def start_boom(self, x, y):
+        self.boom_anim = [x, y, 0.0]
+        self.to_front("Boom")
+
+    def glow_at(self, x, kind):
+        self.glow = [x, "glow_blue" if kind == 1 else "cross", 0]
+        self.to_front("GlowFx")
+
+    def trash_ok(self):
+        self.trash_size = 98
+        self.after(0.08, lambda: setattr(self, "trash_size", 80))
+
+    def trash_hint(self):
+        for i in range(5):
+            self.after(0.36 * i, lambda: setattr(self, "trash_size", 100))
+            self.after(0.36 * i + 0.18, lambda: setattr(self, "trash_size", 80))
+
+    def flash_basket(self, idx, value, on, off, times):
+        for i in range(times):
+            self.after((on + off) * i, lambda: self.set_bright(idx, value), "level")
+            self.after((on + off) * i + on, lambda: self.set_bright(idx, 0), "level")
+
+    def set_bright(self, idx, value):
+        if idx is None:
+            self.basket_bright = [value] * 5
+        else:
+            self.basket_bright[idx] = value
+
+    def baskets_update(self):
+        self.set_bright(None, 40)
+        self.after(0.15, lambda: self.set_bright(None, 0), "level")
+
+    def shuffle(self):
+        prev = list(self.order)
+        while True:
+            i = 5
+            for _ in range(4):
+                j = rnd(1, i)
+                self.order[i - 1], self.order[j - 1] = self.order[j - 1], self.order[i - 1]
+                i -= 1
+            if self.order != prev and self.order != self.pick:
+                break
 
     # ----- Speech bubbles -----
     def say(self, sid, force=False):
-        if self.bubble_id is None:
-            self.bubble_id = sid
-            self.bubble_left = BUB_T[sid - 1]
+        if not self.speaking:
+            self.speaking = True
+            self.say_run(sid)
         elif force:
-            self.pending_say = sid
+            self.pending = sid
+
+    def say_run(self, sid):
+        by = -92 if self.in_menu else -52
+        self.bubble = (sid, self.char_side * BUB_X[sid - 1], by + BUB_Y[sid - 1])
+        self.bubble_left = BUB_T[sid - 1]
+        self.to_front("Bubble")
+        voice = self.audio.speak(sid)
+        self.speak_left = max(voice, BUB_T[sid - 1]) + 0.05
 
     def update_speech(self):
-        if self.bubble_id is None:
-            return
-        self.bubble_left -= DT
-        if self.bubble_left <= 0:
-            if self.pending_say:
-                self.bubble_id = self.pending_say
-                self.bubble_left = BUB_T[self.bubble_id - 1]
-                self.pending_say = 0
-            else:
-                self.bubble_id = None
+        if self.bubble is not None:
+            self.bubble_left -= DT
+            if self.bubble_left <= 0:
+                self.bubble = None
+        if self.speaking:
+            self.speak_left -= DT
+            if self.speak_left <= 0:
+                if self.pending > 0:
+                    sid = self.pending
+                    self.pending = 0
+                    self.say_run(sid)
+                else:
+                    self.speaking = False
 
-    def clear_speech(self):
-        self.bubble_id = None
-        self.pending_say = 0
-        self.bubble_left = 0
-
-    def draw_bubble(self):
-        if self.bubble_id is None:
-            return
-        name = "b%d" % self.bubble_id
-        s = img(name)
-        bx = min(205, 238 - s.get_width() / 4)
-        by = 40 + s.get_height() / 4
-        base = -92 if self.state == "menu" else -52
-        draw(self.screen, name, self.char_side * bx, base + by)
-
-    def on_rot_first(self):
-        if self.rot_seen < 2 and self.bubble_id is None and self.level != BONUS:
+    def rot_first(self):
+        if self.rot_seen < 2 and not self.speaking:
             self.rot_seen += 1
             self.say(8)
-            self.trash_pulse = 5 * int(0.36 * FPS)
+            self.trash_hint()
 
-    def add_popup(self, x, y, name):
-        self.popups.append([x, y, name, 0])
+    def cycle_voice(self):
+        self.audio.voice_mode = self.audio.voice_mode % 3 + 1
+        self.save["voice_mode"] = self.audio.voice_mode
+        write_save(self.save)
+        self.say(3, force=True)
+
+    # ----- Title and menu -----
+    def show_title(self):
+        self.cancel("level", "flow")
+        self.in_menu = True
+        self.game_over = True
+        self.paused = False
+        self.holding = None
+        self.title_on = True
+        self.state = "title"
+        self.bubble = None
+        self.banner = None
+        self.panel = None
+        self.panel_digits = False
+        self.stage_color = 0
+        self.to_front("TitleScreen")
+        self.to_front("PlayButton")
+
+    def show_menu(self):
+        self.cancel("level", "flow")
+        self.in_menu = True
+        self.game_over = True
+        self.paused = False
+        self.holding = None
+        self.title_on = False
+        self.state = "menu"
+        self.banner = None
+        self.panel = None
+        self.panel_digits = False
+        self.result_costume = None
+        self.result_buttons = None
+        self.confetti = []
+        self.stage_color = 0
+        stars = self.save["stars"]
+        self.star_sum = sum(stars)
+        best = self.save["best_sum"]
+        pp = min(best, EXTRA_NEED)
+        self.extra_prog = int(math.floor(self.star_sum / 3) + math.floor(pp * 10 / EXTRA_NEED))
+        self.extra_open = self.star_sum >= 30 and best >= EXTRA_NEED
+        for name in ("MenuPanel", "HomeButton", "LevelButton", "ExtraButton", "SignBoard", "Character", "TotalDigit"):
+            self.to_front(name)
+        if not self.menu_said:
+            self.menu_said = True
+            self.after(0.12, lambda: self.say(10), "flow")
+
+    def menu_close(self):
+        self.in_menu = False
+
+    def level_pos(self, n):
+        k = n - 1
+        return (k % 5) * 76 - 152, 28 - 86 * (k // 5)
+
+    def click_level(self, n):
+        if not self.in_menu:
+            return
+        if n > self.save["unlocked"]:
+            self.audio.play("Oops")
+            return
+        self.level = n
+        self.score = 0
+        self.menu_close()
+        self.start_level()
+
+    def click_extra(self):
+        if not self.in_menu:
+            return
+        if self.extra_open:
+            self.level = BONUS
+            self.score = 0
+            self.menu_close()
+            self.start_level()
+        else:
+            self.audio.play("Oops")
+
+    def click_character(self):
+        if not self.in_menu:
+            return
+        self.char_side = -self.char_side
+        self.audio.play("Confirm")
+        self.hop_frames = [5, 10, 15, 20, 25, 20, 15, 10, 5, 0]
 
     # ----- Level start -----
-    def start_level(self, level, fresh_score=None):
-        self.level = level
-        if fresh_score is not None:
-            self.score = fresh_score
-        self.score_at_start = self.score
-        self.reset_play_vars()
-        self.clear_speech()
-        pool = list(range(1, NUM_FRUITS + 1))
-        random.shuffle(pool)
-        self.pick = pool[:5]
-        self.order = list(self.pick)
-        if level > 1:
-            self.shuffle_baskets()
+    def start_level(self):
+        self.cancel("level", "flow")
+        keep_score = self.score
+        self.reset_level_vars()
+        self.score = keep_score
         L = self.L
-        self.quest_type = self.pick[(L["qtype"] - 1) % 5] if L["qtype"] > 0 else 0
-        self.quest_count = L["qcount"]
-        self.bee_dir = random.randint(1, 3)
-        self.bee_cd = random.uniform(L["bmin"], L["bmax"]) if L["bmax"] > 0 else 999
-        if L["pmax"] > 0:
-            self.power_cd = random.uniform(L["pmin"], L["pmax"])
         self.state = "intro"
-        self.intro_timer = 3 * FPS
-        self.paused = False
+        self.level_time = L["time"]
+        self.score_at_start = self.score
+        self.target = self.score + L["target"]
+        self.time = self.level_time
+        self.quest_count = L["qcount"]
+        self.quest_type = L["qtype"]
+        self.banner = "intro_%d" % self.level
+        self.to_front("Banner")
+        self.after(3.0, self.after_intro, "flow")
 
     def after_intro(self):
+        self.banner = None
+        L = self.L
+        pool = list(range(1, NUM_FRUITS + 1))
+        for i in range(1, 6):
+            j = rnd(i, 14)
+            pool[i - 1], pool[j - 1] = pool[j - 1], pool[i - 1]
+        self.pick = pool[:5]
+        self.order = list(self.pick)
+        self.quest_type = self.pick[L["qtype"] - 1] if L["qtype"] > 0 else 0
+        if self.level > 1:
+            self.shuffle()
+        self.baskets_update()
+        if self.level == BONUS:
+            self.say(11)
         if self.level == 1 and not self.tut_done:
-            self.state = "tutorial"
-            self.tut_t = 0.0
             self.say(1)
+            self.start_tutorial()
         else:
-            if self.level == BONUS:
-                self.say(11)
-            elif self.level > 1:
-                self.say(33)
-            self.state = "play"
+            self.begin_play()
 
-    def shuffle_baskets(self):
-        prev = list(self.order)
-        for _ in range(200):
-            new = list(self.order)
-            random.shuffle(new)
-            if new != prev and new != self.pick:
-                self.order = new
-                return
+    def begin_play(self):
+        L = self.L
+        self.clock = 0.0
+        self.last_shuffle = 0.0
+        self.game_over = False
+        self.time_warned = False
+        self.wrong_streak = 0
+        self.corr_streak = 0
+        self.state = "play"
+        if 1 < self.level < BONUS:
+            self.say(33)
+        self.after(rnd(L["smin"], L["smax"]), self.fruit_loop, "level")
+        if L["bmax"] > 0:
+            self.bee_dir = rnd(1, 3)
+            self.after(rnd(L["bmin"], L["bmax"]), self.bee_loop, "level")
+        if L["pmax"] > 0:
+            self.after(rnd(L["pmin"], L["pmax"]), self.power_loop, "level")
 
     # ----- Tutorial -----
-    def tutorial_demo(self):
-        return [(self.pick[0], 0, -60, -200), (self.pick[2], 2, 70, 0)]
+    def start_tutorial(self):
+        self.state = "tutorial"
+        self.to_front("TutorialHand")
+        self.tutorial_step(0, 0, -60, -200)
+
+    def tutorial_step(self, n, bidx, x0, x1):
+        self.demo = [self.pick[bidx], x0, 125.0]
+        self.hand = 100
+        self.after(0.6, lambda: setattr(self, "hand", 82), "flow")
+
+        def move():
+            self.flash_basket(bidx, 45, 0.15, 0.1, 3)
+            self.demo_move = [(x1 - x0) / 30.0, -235 / 30.0, 30]
+
+        def done():
+            self.demo = None
+            self.hand = 100
+            self.audio.play("Confirm")
+            self.add_pop(x1, -85, "plus10")
+            self.after(0.5, lambda: setattr(self, "hand", None), "flow")
+            if n == 0:
+                self.after(0.8, lambda: self.tutorial_step(1, 2, 70, 0), "flow")
+            else:
+                self.after(0.8, self.end_tutorial, "flow")
+
+        self.demo_done = done
+        self.after(0.85, move, "flow")
+
+    def end_tutorial(self):
+        self.hand = None
+        self.demo = None
+        self.tut_done = True
+        self.say(9, force=True)
+        self.begin_play()
 
     def update_tutorial(self):
-        self.tut_t += DT
-        self.update_speech()
-        if self.tut_t >= self.TUT_DEMO * 2 + 0.3:
-            self.tut_done = True
-            self.say(9, force=True)
-            self.state = "play"
-
-    def draw_tutorial(self):
-        self.draw_play(overlay=False)
-        demos = self.tutorial_demo()
-        idx = int(self.tut_t // self.TUT_DEMO)
-        if idx < len(demos):
-            lt = self.tut_t - idx * self.TUT_DEMO
-            ftype, bidx, sx0, dx = demos[idx]
-            if lt < 1.85:
-                if lt < 0.85:
-                    x, y = sx0, 125
-                    hand_scale = 1.0 if lt < 0.6 else 0.82
-                else:
-                    p = (lt - 0.85) / 1.0
-                    x = sx0 + (dx - sx0) * p
-                    y = 125 - 235 * p
-                    hand_scale = 0.82
-                    nm = "basket_%d" % self.order[bidx]
-                    draw(self.screen, nm, -200 + bidx * 100, -149, 1.0, surf=bright(nm, 1.0, 45))
-                draw(self.screen, "fruit_%d" % ftype, x, y, 1.2)
-                draw(self.screen, "hand", x + 8, y - 39, hand_scale)
-            elif lt < 2.35:
-                draw(self.screen, "plus10", dx, -85)
-        self.draw_bubble()
+        mv = getattr(self, "demo_move", None)
+        if self.demo is not None and mv:
+            self.demo[1] += mv[0]
+            self.demo[2] += mv[1]
+            mv[2] -= 1
+            if mv[2] <= 0:
+                self.demo_move = None
+                self.demo_done()
 
     # ----- Spawning -----
-    def spawn_fruit_wave(self):
+    def fruit_loop(self):
+        if self.game_over:
+            return
         L = self.L
-        nb = 1
-        if random.randint(1, 100) <= L["fb"]:
-            nb = random.randint(2, 3)
-            if self.level < 5:
-                nb = 2
-        slot = random.randint(1, 3)
-        for i in range(nb):
-            self.pending.append([i * 0.12, slot])
-            slot += 1
-            if slot > 3:
-                slot = 1
-        extra = random.uniform(L["smin"], L["smax"]) * 0.6 * (nb - 1) if nb > 1 else 0
-        self.spawn_cd = random.uniform(L["smin"], L["smax"]) + extra + 0.12 * nb
+        delay = 0
+        if not self.paused:
+            nb = 1
+            slot = rnd(1, 3)
+            if hit_chance(L["fb"]):
+                nb = rnd(2, 3)
+                if self.level < 5:
+                    nb = 2
+            for i in range(nb):
+                self.after(0.12 * i, lambda s=slot: self.spawn_fruit(s), "level")
+                slot = slot % 3 + 1
+            delay = 0.12 * nb
+            if nb > 1:
+                delay += rnd(L["smin"], L["smax"]) * 0.6 * (nb - 1)
+        self.after(delay + rnd(L["smin"], L["smax"]), self.fruit_loop, "level")
 
-    def make_fruit(self, slot):
+    def spawn_fruit(self, slot):
+        if not self.game_over:
+            self.fruits.append(Fruit(self, slot))
+
+    def bee_loop(self):
+        if self.game_over:
+            return
         L = self.L
-        ftype = random.choice(self.pick)
-        if random.randint(1, 100) <= L["gold"]:
-            ftype = GOLD
-        is_rot = ftype != GOLD and random.randint(1, 100) <= L["rotc"]
-        x = -105 + (slot - 1) * 85 + random.uniform(0, 55)
-        self.fruits.append(Fruit(self, x, ftype, is_rot))
+        delay = 0
+        if not self.paused and self.bee_shield <= 0:
+            for i in range(L["burst"]):
+                self.bee_dir += 1
+                if self.bee_dir > 2 + L["dir"]:
+                    self.bee_dir = 1
+                self.after(0.3 * i, lambda d=self.bee_dir: self.spawn_bee(d), "level")
+            delay = 0.3 * L["burst"]
+        self.after(delay + rnd(L["bmin"], L["bmax"]), self.bee_loop, "level")
+
+    def spawn_bee(self, d):
+        if not self.game_over:
+            self.bees.append(Bee(self, d))
+
+    def power_loop(self):
+        if self.game_over:
+            return
+        if not self.paused:
+            self.powers.append(PowerUp(self))
+        L = self.L
+        self.after(rnd(L["pmin"], L["pmax"]), self.power_loop, "level")
 
     # ----- Main update -----
-    def update_play(self):
-        dt = DT
+    def update_clock(self):
+        if self.paused:
+            return
         if self.freeze_left > 0:
-            self.freeze_left = max(0.0, self.freeze_left - dt)
+            self.freeze_left = max(0.0, self.freeze_left - DT)
         else:
-            self.clock += dt
+            self.clock += DT
         if self.bee_shield > 0:
-            self.bee_shield = max(0.0, self.bee_shield - dt)
+            self.bee_shield = max(0.0, self.bee_shield - DT)
+
+    def update_play(self):
         L = self.L
-        sev = SHUFFLE_EVERY[self.level - 1]
-        if sev > 0:
-            if self.warn_left > 0:
-                self.warn_left -= 1
-                if self.warn_left == 0:
-                    self.shuffle_baskets()
-            elif self.clock - self.last_shuffle > sev:
-                self.last_shuffle = self.clock
-                self.warn_left = int(0.7 * FPS)
-        self.spawn_cd -= dt
-        if self.spawn_cd <= 0:
-            self.spawn_fruit_wave()
-        for p in self.pending:
-            p[0] -= dt
-        for p in [p for p in self.pending if p[0] <= 0]:
-            self.make_fruit(p[1])
-            self.pending.remove(p)
-        if L["bmax"] > 0:
-            if self.bee_burst_left > 0:
-                self.bee_burst_cd -= dt
-                if self.bee_burst_cd <= 0:
-                    self.bee_dir += 1
-                    if self.bee_dir > 2 + L["dir"]:
-                        self.bee_dir = 1
-                    self.bees.append(Bee(self, self.bee_dir))
-                    self.bee_burst_left -= 1
-                    self.bee_burst_cd = 0.3
-                    if self.bee_burst_left == 0:
-                        self.bee_cd = random.uniform(L["bmin"], L["bmax"])
-            else:
-                self.bee_cd -= dt
-                if self.bee_cd <= 0:
-                    if self.bee_shield > 0:
-                        self.bee_cd = random.uniform(L["bmin"], L["bmax"])
-                    else:
-                        self.bee_burst_left = L["burst"]
-                        self.bee_burst_cd = 0.0
-        if L["pmax"] > 0:
-            self.power_cd -= dt
-            if self.power_cd <= 0:
-                self.powers.append(PowerUp(self))
-                self.power_cd = random.uniform(L["pmin"], L["pmax"])
-        mx, my = pygame.mouse.get_pos()
-        if self.held is not None:
-            self.held.x = max(-235, min(235, (mx - W / 2) / S))
-            self.held.y = max(-175, min(175, (H / 2 - my) / S))
+        self.time = self.level_time - int(math.floor(self.clock))
+        if self.time < 11 and not self.time_warned:
+            self.time_warned = True
+            self.say(29)
+        se = L["shuffle_every"]
+        if se > 0 and self.clock - self.last_shuffle > se:
+            self.last_shuffle = self.clock
+            self.flash_basket(None, 45, 0.1, 0.1, 3)
+            self.after(0.7, self.do_shuffle, "level")
+        if self.time < 1 or self.lives < 1 or self.score >= self.target:
+            self.end_level()
+            return
+        if self.level == BONUS:
+            self.stage_color_tick += 1
+            if self.stage_color_tick >= 2:
+                self.stage_color_tick = 0
+                self.stage_color = (self.stage_color + 7) % 200
+
+    def do_shuffle(self):
+        self.shuffle()
+        self.baskets_update()
+
+    def update_objects(self):
+        if self.holding is not None:
+            x, y = stage_xy(pygame.mouse.get_pos())
+            self.holding.x = max(-240, min(240, x))
+            self.holding.y = max(-180, min(180, y))
         for f in self.fruits:
             f.update()
         self.fruits = [f for f in self.fruits if not f.dead]
@@ -674,149 +1066,370 @@ class Game:
         for p in self.powers:
             p.update()
         self.powers = [p for p in self.powers if not p.dead]
-        self.glows = [[x, kind, left - 1] for x, kind, left in self.glows if left > 1]
-        self.popups = [[x, y + 2, n, k + 1] for x, y, n, k in self.popups if k < 16]
-        self.booms = [[x, y, k + 1] for x, y, k in self.booms if k < 12]
-        if self.flash_left > 0:
-            self.flash_left -= 1
-        if self.trash_pulse > 0:
-            self.trash_pulse -= 1
-        if self.time_left() < 11 and not self.time_warned and self.level != BONUS:
-            self.time_warned = True
-            self.say(29)
-        self.update_speech()
-        if self.time_left() < 1 or self.lives < 1 or self.score >= self.target:
-            self.end_level()
 
-    def end_level(self):
-        self.held = None
+    def update_effects(self):
+        self.pops = [[x, y + 2, n, k + 1] for x, y, n, k in self.pops if k < 16]
+        if self.glow is not None:
+            self.glow[2] += 1
+            if self.glow[2] > 10:
+                self.glow = None
+        if self.flash:
+            self.flash.pop(0)
+        if self.boom_anim is not None:
+            self.boom_anim[2] += DT
+            if self.boom_anim[2] > 0.07 * 6:
+                self.boom_anim = None
+        self.confetti = [c for c in self.confetti if c.update()]
+        if self.combo_size:
+            self.combo_size.pop(0)
+        if self.hop_frames:
+            self.hop = self.hop_frames.pop(0)
+        if self.result_buttons is not None and self.result_buttons > 0:
+            self.result_buttons -= 1
+        if self.panel_digits is not False and self.panel_digits > 0:
+            self.panel_digits -= 1
+
+    # ----- Level end -----
+    def level_end(self):
+        self.cancel("level")
+        self.game_over = True
+        self.holding = None
         self.fruits = []
         self.bees = []
         self.powers = []
-        self.pending = []
-        self.clear_speech()
+        self.pops = []
+        self.confetti = []
+        self.bubble = None
+        self.glow = None
+        self.stage_color = 0
+
+    def end_level(self):
+        self.level_end()
         if self.level == BONUS:
-            self.save["best_extra"] = max(self.save.get("best_extra", 0), self.eaten)
-            self.save["best_sum"] = self.save.get("best_sum", 0) + self.score
+            self.save["best_extra"] = max(self.save["best_extra"], self.eaten)
+            self.save["best_sum"] += self.score
             write_save(self.save)
-            self.snd.play("Yay")
-            self.state = "extra_done"
-            self.extra_timer = 7 * FPS
+            self.audio.play("Yay")
+            self.show_panel("time")
+            self.state = "extra"
+            self.after(7, self.show_menu, "flow")
             return
         if self.lives > 0 and self.score >= self.target:
-            tl = max(0, self.time_left())
+            self.save["best_sum"] += self.score - self.score_at_start
             stars = 1
             if self.mistakes < 3:
                 stars += 1
-            if tl * 100 >= self.L["time"] * 40:
+            if self.time * 100 >= self.level_time * 40:
                 stars += 1
             if self.quest_complete:
                 stars += 1
             stars = min(3, stars)
-            self.result_stars = stars
-            gained = self.score - self.score_at_start
-            self.save["best_sum"] = self.save.get("best_sum", 0) + gained
+            self.stars_earned = stars
             if stars > self.save["stars"][self.level - 1]:
                 self.save["stars"][self.level - 1] = stars
-            if self.level < 10 and self.save["unlocked"] < self.level + 1:
+            if self.save["unlocked"] < self.level + 1 and self.level < 10:
                 self.save["unlocked"] = self.level + 1
             write_save(self.save)
-            self.snd.play("Yay")
+            self.audio.play("Yay")
+            self.result_choice = 0
+            self.level_clear()
             self.say(2, force=True)
-            self.state = "result"
-            self.result_time = 0.0
-            self.shown_stars = 0
-            self.confetti = []
         else:
-            self.snd.play("Oops")
             self.state = "fail"
-            self.fail_timer = int(2.5 * FPS)
+            self.audio.play("Oops")
+            self.banner = "retry"
+            self.to_front("Banner")
+            self.after(2.5, self.after_fail, "flow")
+
+    def after_fail(self):
+        self.banner = None
+        self.say(34)
+        self.score = self.score_at_start
+        self.start_level()
+
+    def show_panel(self, name):
+        self.panel = name
+        self.to_front("GameOverPanel")
+        self.panel_digits = 3
+        self.to_front("ScoreDigit")
+
+    # ----- Result screen -----
+    def level_clear(self):
+        self.state = "clear"
+        self.result_costume = 0
+        self.to_front("ResultPanel")
+        for i in range(self.stars_earned):
+            self.after(0.6 + 0.5 * i, self.next_star, "flow")
+        t = 0.6 + 0.5 * self.stars_earned
+        self.after(t, self.start_confetti, "flow")
+        self.after(t + 0.55, self.show_result_buttons, "flow")
+
+    def next_star(self):
+        self.result_costume += 1
+        self.audio.play("Ding")
+
+    def start_confetti(self):
+        self.to_front("Confetti")
+        for i in range(6):
+            self.after(0.05 * i, lambda: self.confetti.extend(Confetti() for _ in range(6)), "flow")
+
+    def show_result_buttons(self):
+        self.result_buttons = 6
+        self.to_front("ResultButton")
+
+    def click_result(self, choice):
+        if self.result_choice != 0 or self.result_buttons is None:
+            return
+        self.result_choice = choice
+        self.audio.play("Confirm")
+        self.result_buttons = None
+        self.result_costume = None
+        self.confetti = []
+        if choice == 2:
+            self.score = self.score_at_start
+            self.start_level()
+        elif self.level == 10:
+            self.state = "win"
+            self.show_panel("win")
+            self.after(6, self.show_menu, "flow")
+        else:
+            self.level += 1
+            self.start_level()
+
+    # ----- Pause menu -----
+    def open_pause(self):
+        if self.in_menu or self.game_over or self.paused:
+            return
+        self.paused = True
+        if self.holding is not None:
+            self.holding.after_drop()
+            self.holding = None
+        self.to_front("PausePanel")
+        self.to_front("MenuButton")
+
+    def pause_button(self, btn):
+        if not self.paused:
+            return
+        a = self.audio
+        if btn == 1 and a.music_step > 0:
+            a.music_step -= 1
+        elif btn == 2 and a.music_step < 5:
+            a.music_step += 1
+        elif btn == 3 and a.sfx_step > 0:
+            a.sfx_step -= 1
+        elif btn == 4 and a.sfx_step < 5:
+            a.sfx_step += 1
+        elif btn == 5:
+            self.paused = False
+            return
+        elif btn == 6:
+            self.restart_level()
+            return
+        elif btn == 7:
+            self.to_menu()
+            return
+        else:
+            return
+        a.apply_volume()
+        if btn in (3, 4):
+            a.play("Confirm")
+        self.save["music_step"] = a.music_step
+        self.save["sfx_step"] = a.sfx_step
+        write_save(self.save)
+
+    def restart_level(self):
+        self.paused = False
+        self.level_end()
+        self.score = self.score_at_start
+        self.start_level()
+
+    def to_menu(self):
+        self.paused = False
+        self.level_end()
+        self.show_menu()
+
+    # ----- Drawing -----
+    def layer_looks(self, name):
+        out = []
+        play_hud = not self.in_menu
+        if name == "Basket":
+            size = 200 - 20 * 5
+            for i in range(5):
+                out.append(Look("Basket", BASKET_COSTUMES[self.order[i] - 1], -200 + i * 100, -149, size,
+                                bright=self.basket_bright[i]))
+        elif name == "Fruit":
+            out = [f.look() for f in self.fruits]
+        elif name == "Bee":
+            out = [b.look() for b in self.bees]
+        elif name == "PowerUp":
+            out = [p.look() for p in self.powers]
+        elif name == "Heart" and play_hud:
+            for i in range(1, 4):
+                if self.lives >= i:
+                    out.append(Look("Heart", "heart", i * 26 + 112, 163, 80))
+        elif name == "LevelBadge" and play_hud:
+            out.append(Look("LevelBadge", "lv%d" % self.level, -198, 164, 80))
+        elif name == "ProgressBar" and play_hud and self.level != BONUS:
+            k = 0
+            if self.target > self.score_at_start:
+                k = int(math.floor((self.score - self.score_at_start) * 20 / (self.target - self.score_at_start)))
+            out.append(Look("ProgressBar", "p%d" % max(0, min(20, k)), 0, 163, 80))
+        elif name == "TimeBar" and play_hud:
+            k = int(math.ceil(self.time * 20 / self.level_time)) if self.level_time > 0 else 20
+            out.append(Look("TimeBar", "t%d" % max(0, min(20, k)), 0, 141, 80))
+        elif name == "ScorePlaque" and play_hud:
+            out.append(Look("ScorePlaque", "plaque", -198, 134, 80))
+        elif name == "HudDigit" and play_hud:
+            text = str(self.score)
+            for i, ch in enumerate(text[:6]):
+                out.append(Look("HudDigit", ch, i * 10 - (len(text) - 1) * 5 - 198, 128, 32, kind="digit"))
+        elif name == "QuestHud" and play_hud and self.level != BONUS and self.quest_type > 0:
+            done = min(self.quest_done, self.quest_count)
+            out.append(Look("QuestHud", "qf%d_%d_%d" % (self.quest_type, self.quest_count, done), -198, 96, 80))
+        elif name == "ComboBadge" and play_hud and not self.game_over and self.mult > 1 and self.level < BONUS:
+            size = self.combo_size[0] if self.combo_size else 75
+            out.append(Look("ComboBadge", "x%d" % self.mult, -198, 62, size))
+        elif name == "PowerStatus" and play_hud:
+            if self.freeze_left > 0:
+                out.append(Look("PowerStatus", "pu1", 214, 104, 60))
+            elif self.bee_shield > 0:
+                out.append(Look("PowerStatus", "pu2", 214, 104, 60))
+        elif name == "PauseButton" and play_hud and not self.game_over and not self.paused:
+            out.append(Look("PauseButton", "pause", 212, 132, 85, click=self.open_pause))
+        elif name == "FreezeFx" and play_hud and self.freeze_left > 0:
+            out.append(Look("FreezeFx", "freeze", 0, 0))
+        elif name == "RedFlash" and self.flash:
+            out.append(Look("RedFlash", "flash", 0, 0, ghost=self.flash[0]))
+        elif name == "Boom" and self.boom_anim is not None:
+            k = min(5, int(self.boom_anim[2] / 0.07))
+            out.append(Look("Boom", "boom%d" % (k + 1), self.boom_anim[0], self.boom_anim[1], 85))
+        elif name == "PointPop":
+            out = [Look("PointPop", n, x, y, ghost=4 * k) for x, y, n, k in self.pops]
+        elif name == "GlowFx" and self.glow is not None:
+            out.append(Look("GlowFx", self.glow[1], self.glow[0], -138, ghost=9 * self.glow[2]))
+        elif name == "DemoFruit" and self.demo is not None:
+            out.append(Look("Fruit", FRUIT_COSTUMES[self.demo[0] - 1], self.demo[1], self.demo[2], 120))
+        elif name == "TutorialHand" and self.hand is not None and self.demo_pos() is not None:
+            x, y = self.demo_pos()
+            out.append(Look("TutorialHand", "hand", x + 8, y - 39, self.hand))
+        elif name == "Banner" and self.banner:
+            out.append(Look("Banner", self.banner, 0, 0))
+        elif name == "ResultPanel" and self.result_costume is not None:
+            out.append(Look("ResultPanel", "res_%d" % self.result_costume, 0, 0))
+        elif name == "ResultButton" and self.result_buttons is not None:
+            if self.result_buttons > 0:
+                size = 60 + 10 * (5 - self.result_buttons)
+            else:
+                size = 100 + 4 * ssin(self.clock * 300)
+            out.append(Look("ResultButton", "btn_replay", -70, -92, size, click=lambda: self.click_result(2)))
+            out.append(Look("ResultButton", "btn_next", 70, -92, size, click=lambda: self.click_result(1)))
+        elif name == "Confetti":
+            out = [c.look() for c in self.confetti]
+        elif name == "Character" and not self.title_on:
+            cy = -92 if self.in_menu else -52
+            out.append(Look("Character", "sq_b" if self.char_side == 1 else "sq_a", self.char_side * 205, cy + self.hop,
+                            85, click=self.click_character))
+        elif name == "Bubble" and self.bubble is not None:
+            sid, x, y = self.bubble
+            out.append(Look("Bubble", "b%d" % sid, x, y))
+        elif name == "TrashCan" and not self.title_on and not self.in_menu:
+            out.append(Look("TrashCan", "trash", self.trash_x, -55, self.trash_size))
+        elif name == "GameOverPanel" and self.panel:
+            out.append(Look("GameOverPanel", self.panel, 0, 0, kind="panel"))
+        elif name == "ScoreDigit" and self.panel and self.panel_digits == 0:
+            for i, ch in enumerate(str(self.score)):
+                out.append(Look("ScoreDigit", ch, 25 + i * 28, -35, 100, kind="digit"))
+        elif name == "TitleScreen" and self.title_on:
+            out.append(Look("TitleScreen", "title", 0, 0))
+        elif name == "PlayButton" and self.title_on:
+            out.append(Look("PlayButton", "play", 0, -86, 100 + 4 * ssin(self.clock * 300), click=self.click_play))
+        elif self.in_menu and not self.title_on:
+            if name == "MenuPanel":
+                out.append(Look("MenuPanel", "menu", 0, 0))
+            elif name == "SignBoard":
+                out.append(Look("SignBoard", "sign", 0, 162, 70))
+            elif name == "HomeButton":
+                out.append(Look("HomeButton", "home", -206, 148, click=self.click_home))
+            elif name == "LevelButton":
+                for n in range(1, 11):
+                    x, y = self.level_pos(n)
+                    if n > self.save["unlocked"]:
+                        c = "l%d" % n
+                    else:
+                        c = "b%d_%d" % (n, self.save["stars"][n - 1])
+                    out.append(Look("LevelButton", c, x, y, click=lambda n=n: self.click_level(n)))
+            elif name == "ExtraButton":
+                c = "xl_open" if self.extra_open else "xl_%d" % min(20, self.extra_prog)
+                out.append(Look("ExtraButton", c, 0, -161, click=self.click_extra))
+            elif name == "TotalDigit":
+                text = str(self.save["best_sum"])
+                for i, ch in enumerate(text):
+                    out.append(Look("TotalDigit", ch, -95 - (len(text) - 1) * 7 + i * 14, -161, 34, kind="digit"))
+        if self.paused and name == "PausePanel":
+            out.append(Look("PausePanel", "pause", 0, 0))
+        if self.paused and name == "MenuButton":
+            a = self.audio
+            spots = [(1, "minus", -50, 35), (2, "plus", 92, 35), (3, "minus", -50, -22), (4, "plus", 92, -22),
+                     (5, "resume", -105, -92), (6, "restart", 0, -92), (7, "levels", 105, -92),
+                     (8, "bar%d" % a.music_step, 20, 35), (9, "bar%d" % a.sfx_step, 20, -22)]
+            for btn, c, x, y in spots:
+                out.append(Look("MenuButton", c, x, y, click=lambda b=btn: self.pause_button(b)))
+        return out
+
+    def demo_pos(self):
+        if self.demo is not None:
+            self.last_demo = (self.demo[1], self.demo[2])
+        return getattr(self, "last_demo", None)
+
+    def all_looks(self):
+        looks = []
+        for name in self.layers:
+            looks.extend(self.layer_looks(name))
+        return looks
+
+    def draw_stage(self):
+        if self.stage_color:
+            idx = int(self.stage_color / 200.0 * 30) % 30
+            if idx not in self.bonus_frames:
+                p = os.path.join(ASSETS, "stage", "bonus", "%02d.jpg" % idx)
+                self.bonus_frames[idx] = pygame.image.load(p).convert()
+            self.screen.blit(self.bonus_frames[idx], (0, 0))
+        else:
+            self.screen.blit(self.backdrop, (0, 0))
+
+    def draw(self):
+        self.draw_stage()
+        for look in self.all_looks():
+            look.draw(self.screen)
 
     # ----- Mouse input -----
-    def click_play(self, mx, my):
-        pr = img("pausebtn").get_rect(center=(sx(212), sy(132))).inflate(30, 30)
-        if pr.collidepoint(mx, my):
-            if self.held is not None:
-                self.held.held = False
-                self.held = None
-            self.paused = True
-            return
-        if self.held is not None:
-            return
-        for p in reversed(self.powers):
-            if p.hit(mx, my):
-                self.use_power(p)
-                return
-        for b in reversed(self.bees):
-            if b.hit(mx, my):
-                self.hit_bee(b)
-                return
-        for f in reversed(self.fruits):
-            if f.glide is None and f.hit(mx, my):
-                f.held = True
-                self.held = f
+    def click_play(self):
+        if self.title_on:
+            self.audio.play("Pop")
+            self.show_menu()
+
+    def click_home(self):
+        if self.in_menu:
+            self.show_title()
+
+    def mouse_down(self, pos):
+        for look in reversed(self.all_looks()):
+            if look.ghost < 100 and look.hit(*pos):
+                if look.click:
+                    look.click()
                 return
 
-    def use_power(self, p):
-        if p.ptype == 1:
-            self.freeze_left = 5.0
-        elif p.ptype == 2:
-            self.bee_shield = 8.0
-            self.bees = []
-        else:
-            if self.lives < 3:
-                self.lives += 1
-            else:
-                self.score += 20
-                self.add_popup(p.x, p.y + 30, "plus20")
-        self.snd.play("Power")
-        p.dead = True
+    def mouse_up(self, pos):
+        f = self.holding
+        if f is not None:
+            x, y = stage_xy(pos)
+            f.x = max(-240, min(240, x))
+            f.y = max(-180, min(180, y))
+            f.drop()
 
-    def hit_bee(self, b):
-        self.booms.append([b.x, b.y, 0])
-        self.flash_left = 8
-        self.bees.remove(b)
-        self.lives -= 1
-        self.combo = 0
-        self.mult = 1
-        self.mistakes += 1
-        self.snd.play("Poof")
-        self.snd.play("Boing")
-        if self.level != BONUS:
-            self.say(30 if self.lives == 1 else 28)
-
-    def release(self, pos=None):
-        f = self.held
-        if f is None:
-            return
-        if pos is not None:
-            f.x = max(-235, min(235, (pos[0] - W / 2) / S))
-            f.y = max(-175, min(175, (H / 2 - pos[1]) / S))
-        self.held = None
-        f.held = False
-        f.land = self.clock
-        f.base_x = f.x
-        f.phase = -f.y * 1.5
-        if f.y < -108:
-            self.drop_basket(f)
-        elif f.rotten and -100 < f.y < -8 and abs(f.x - self.trash_x) < 45:
-            self.snd.play("Ding")
-            self.trash_pulse = 3
-            f.dead = True
-
-    def drop_basket(self, f):
-        n = 5
-        sp = 400 / (n - 1)
-        slot = int(math.floor((f.x + 200 + sp / 2) / sp)) + 1
-        slot = max(1, min(n, slot))
-        glow_x = -200 + (slot - 1) * sp
-        if (not f.rotten) and (f.type == GOLD or self.order[slot - 1] == f.type):
-            self.on_correct(f, glow_x)
-        else:
-            self.on_wrong(f, glow_x)
-
+    # ----- Scoring -----
     def on_correct(self, f, glow_x):
-        self.glows.append([glow_x, 0, 10])
+        self.glow_at(glow_x, 1)
         self.eaten += 1
         self.corr_streak += 1
         self.wrong_streak = 0
@@ -828,7 +1441,7 @@ class Game:
             self.say(random.choice(PRAISE_IDS))
         if f.type == GOLD:
             pts = 30
-            self.snd.play("Sparkle")
+            self.audio.play("Sparkle")
             self.say(31)
         else:
             self.combo += 1
@@ -838,6 +1451,7 @@ class Game:
             if self.combo >= 8:
                 self.mult = 3
             if self.combo in (4, 8):
+                self.combo_size = [120] + [120 - 7 * i for i in range(6)]
                 self.say(35)
             pts = 10 * self.mult
             if f.type == self.quest_type and not self.quest_complete:
@@ -845,20 +1459,19 @@ class Game:
                 if self.quest_done >= self.quest_count:
                     self.quest_complete = True
                     self.score += 30
-                    self.add_popup(-150, 70, "plus30")
-                    self.snd.play("Sparkle")
                     self.say(32)
-            self.snd.play("Confirm")
+                    self.add_pop(-150, 70, "plus30")
+                    self.audio.play("Sparkle")
+            self.audio.play("Confirm")
         if self.level == BONUS:
             pts = 1
         self.score += pts
         if self.level != BONUS:
-            self.add_popup(f.x, f.y + 30, "plus%d" % pts)
-        f.dead = True
+            self.add_pop(f.x, f.y + 30, "plus%d" % pts)
 
     def on_wrong(self, f, glow_x):
         L = self.L
-        self.glows.append([glow_x, 1, 10])
+        self.glow_at(glow_x, 2)
         self.combo = 0
         self.mult = 1
         self.mistakes += 1
@@ -866,373 +1479,50 @@ class Game:
         self.corr_streak = 0
         if self.level < BONUS:
             if self.wrong_streak >= 2:
-                self.say(random.choice([7, 26]), force=True)
+                self.say(random.choice(WRONG_IDS), force=True)
                 self.wrong_streak = 0
             else:
                 self.say(27)
         if L["wrong"] > 0:
             self.score -= L["wrong"]
-            self.add_popup(f.x, f.y + 30, "minus5")
-        self.snd.play("Oops")
-        f.glide = (0.0, int(0.4 * FPS))
-
-    # ----- Drawing -----
-    def draw_bg(self):
-        self.screen.blit(img("bg"), (0, 0))
-
-    def draw_text(self, text, x, y, font=None, color=(255, 255, 255), shadow=True):
-        font = font or self.font
-        if shadow:
-            s = font.render(text, True, (60, 40, 20))
-            self.screen.blit(s, s.get_rect(center=(sx(x) + 2, sy(y) + 2)))
-        s = font.render(text, True, color)
-        self.screen.blit(s, s.get_rect(center=(sx(x), sy(y))))
-
-    def draw_heart(self, x, y, color):
-        cx, cy = sx(x), sy(y)
-        r = 9
-        pygame.draw.circle(self.screen, color, (cx - r // 2 - 2, cy - 3), r)
-        pygame.draw.circle(self.screen, color, (cx + r // 2 + 2, cy - 3), r)
-        pygame.draw.polygon(self.screen, color, [(cx - 2 * r + 1, cy + 1), (cx + 2 * r - 1, cy + 1), (cx, cy + 2 * r + 2)])
-
-    def draw_play(self, overlay=True):
-        self.draw_bg()
-        if self.level == BONUS:
-            hue = (self.clock * 0.35) % 1.0
-            r, g, b = colorsys.hsv_to_rgb(hue, 0.9, 1.0)
-            tint = pygame.Surface((W, H), pygame.SRCALPHA)
-            tint.fill((int(r * 255), int(g * 255), int(b * 255), 70))
-            self.screen.blit(tint, (0, 0))
-        if self.freeze_left > 0:
-            self.screen.blit(img("freeze"), (0, 0))
-        draw(self.screen, "sq_b" if self.char_side == 1 else "sq_a", self.char_side * 205, -52, 0.85)
-        ts = 0.8
-        if self.trash_pulse > 0 and (self.trash_pulse // 3) % 2 == 0:
-            ts = 0.98
-        draw(self.screen, "trash", self.trash_x, -55, ts)
-        sp = 400 / 4
-        for i in range(5):
-            nm = "basket_%d" % self.order[i]
-            x = -200 + i * sp
-            if self.warn_left > 0 and (self.warn_left // 3) % 2 == 0:
-                draw(self.screen, nm, x, -149, 1.0, surf=bright(nm, 1.0, 70))
-            else:
-                draw(self.screen, nm, x, -149, 1.0)
-        for f in self.fruits:
-            if f is not self.held:
-                f.draw(self.screen)
-        for p in self.powers:
-            p.draw(self.screen)
-        for b in self.bees:
-            b.draw(self.screen)
-        for x, kind, left in self.glows:
-            nm = "glow_blue" if kind == 0 else "cross"
-            y = -138 if kind == 0 else -120
-            draw(self.screen, nm, x, y, 1.0, 255 * left / 10)
-        if self.held is not None:
-            self.held.draw(self.screen)
-        for x, y, k in self.booms:
-            draw(self.screen, "boom%d" % (min(5, k // 2) + 1), x, y, 0.85)
-        for x, y, name, k in self.popups:
-            draw(self.screen, name, x, y, 1.0, 255 * (1 - k / 16))
-        if self.flash_left > 0:
-            draw(self.screen, "flash", 0, 0, 1.0, 40 + 100 * self.flash_left / 8)
-        self.draw_hud()
-        if overlay:
-            self.draw_bubble()
-
-    def pill(self, rect, color=(90, 60, 30)):
-        pygame.draw.rect(self.screen, (50, 30, 12), rect.inflate(6, 6), border_radius=14)
-        pygame.draw.rect(self.screen, color, rect, border_radius=12)
-
-    def text_px(self, text, cx, cy, font=None, color=(255, 255, 255)):
-        font = font or self.font_small
-        s = font.render(text, True, (40, 24, 8))
-        self.screen.blit(s, s.get_rect(center=(cx + 2, cy + 2)))
-        s = font.render(text, True, color)
-        self.screen.blit(s, s.get_rect(center=(cx, cy)))
-
-    def draw_hud(self):
-        r1 = pygame.Rect(14, 12, 210, 44)
-        r2 = pygame.Rect(14, 66, 210, 44)
-        self.pill(r1)
-        self.pill(r2)
-        self.text_px("LEVEL %d" % self.level if self.level < BONUS else "BONUS!", r1.centerx, r1.centery, self.font, (255, 255, 255))
-        self.text_px("Score: %d" % self.score, r2.centerx, r2.centery, self.font, (255, 235, 150))
-        bx, bw, bh = 262, 250, 30
-        if self.level != BONUS:
-            gained = max(0, self.score - self.score_at_start)
-            frac = min(1.0, gained / self.L["target"])
-            r = pygame.Rect(bx, 14, bw, bh)
-            self.pill(r)
-            pygame.draw.rect(self.screen, (110, 200, 90), (r.x + 4, r.y + 4, int((bw - 8) * frac), bh - 8), border_radius=8)
-            self.text_px("%d / %d" % (gained, self.L["target"]), r.centerx, r.centery)
-        tl = max(0, self.time_left())
-        tf = tl / self.L["time"]
-        col = (80, 170, 240) if tf > 0.3 else (230, 80, 70)
-        if self.freeze_left > 0:
-            col = (150, 230, 255)
-        r = pygame.Rect(bx, 60, bw, bh)
-        self.pill(r)
-        pygame.draw.rect(self.screen, col, (r.x + 4, r.y + 4, int((bw - 8) * tf), bh - 8), border_radius=8)
-        self.text_px("%ds" % tl, r.centerx, r.centery)
-        for i in range(3):
-            hx = 600 + i * 50
-            hy = 30
-            cx, cy, rr = hx, hy, 9
-            col_h = (230, 60, 80) if i < self.lives else (120, 110, 110)
-            pygame.draw.circle(self.screen, col_h, (cx - rr // 2 - 2, cy - 3), rr)
-            pygame.draw.circle(self.screen, col_h, (cx + rr // 2 + 2, cy - 3), rr)
-            pygame.draw.polygon(self.screen, col_h, [(cx - 2 * rr + 1, cy + 1), (cx + 2 * rr - 1, cy + 1), (cx, cy + 2 * rr + 2)])
-        if self.level != BONUS and self.quest_type > 0:
-            draw(self.screen, "qf%d_%d_%d" % (self.quest_type, self.quest_count, min(self.quest_done, self.quest_count)), -198, 80, 0.8)
-        if self.mult > 1 and self.level != BONUS:
-            draw(self.screen, "x%d" % self.mult, -198, 38, 0.75)
-        if self.freeze_left > 0:
-            draw(self.screen, "pu1", 214, 50, 0.6)
-        elif self.bee_shield > 0:
-            draw(self.screen, "pu2", 214, 50, 0.6)
-        draw(self.screen, "pausebtn", 212, 132)
-
-    def draw_overlay_text_panel(self, lines, buttons):
-        shade = pygame.Surface((W, H), pygame.SRCALPHA)
-        shade.fill((0, 0, 0, 130))
-        self.screen.blit(shade, (0, 0))
-        pw, ph = 440, 500
-        pygame.draw.rect(self.screen, (255, 244, 214), (W // 2 - pw // 2, H // 2 - ph // 2, pw, ph), border_radius=24)
-        pygame.draw.rect(self.screen, (160, 100, 50), (W // 2 - pw // 2, H // 2 - ph // 2, pw, ph), 6, border_radius=24)
-        for text, y in lines:
-            self.draw_text(text, 0, y, self.font_big, (140, 80, 30), shadow=False)
-        self.pause_buttons = []
-        for text, y in buttons:
-            r = pygame.Rect(0, 0, 320, 64)
-            r.center = (W // 2, sy(y))
-            pygame.draw.rect(self.screen, (120, 200, 100), r, border_radius=18)
-            pygame.draw.rect(self.screen, (60, 120, 50), r, 4, border_radius=18)
-            self.draw_text(text, 0, y, self.font, (255, 255, 255))
-            self.pause_buttons.append((r, text))
-
-    # ----- Screens -----
-    def draw_title(self):
-        self.draw_bg()
-        self.screen.blit(img("title"), (0, 0))
-        sc = 1.0 + 0.04 * math.sin(self.t * 5)
-        draw(self.screen, "play", 0, -86, sc)
-
-    def level_pos(self, n):
-        k = n - 1
-        return (k % 5) * 76 - 152, 28 - 86 * (k // 5)
-
-    def extra_status(self):
-        star_sum = sum(self.save["stars"])
-        total = self.save.get("best_sum", 0)
-        pp = min(total, EXTRA_NEED)
-        prog = star_sum // 3 + (pp * 10) // EXTRA_NEED
-        is_open = star_sum >= 30 and total >= EXTRA_NEED
-        return prog, is_open
-
-    def draw_menu(self):
-        self.draw_bg()
-        self.screen.blit(img("menu"), (0, 0))
-        for n in range(1, 11):
-            x, y = self.level_pos(n)
-            if n > self.save["unlocked"]:
-                draw(self.screen, "l%d" % n, x, y)
-            else:
-                draw(self.screen, "b%d_%d" % (n, self.save["stars"][n - 1]), x, y)
-        prog, is_open = self.extra_status()
-        if is_open:
-            draw(self.screen, "xl_open", 0, -161, 1.0 + 0.02 * math.sin(self.t * 6))
-        else:
-            draw(self.screen, "xl_%d" % min(20, prog), 0, -161)
-        s = self.font.render(str(self.save.get("best_sum", 0)), True, (110, 70, 30))
-        self.screen.blit(s, s.get_rect(center=(sx(-92), sy(-161))))
-        hop = 10 * math.sin(self.hop * math.pi) if self.hop > 0 else 0
-        draw(self.screen, "sq_b" if self.char_side == 1 else "sq_a", self.char_side * 218, -104 + hop, 0.75)
-        self.draw_bubble()
-
-    def draw_result(self):
-        self.draw_bg()
-        self.screen.blit(img("res_%d" % self.shown_stars), (0, 0))
-        for c in self.confetti:
-            c.draw(self.screen)
-        if self.result_time > 1.8 + 0.5 * self.result_stars:
-            sc = 1.0 + 0.04 * math.sin(self.t * 8)
-            draw(self.screen, "btn_replay", -70, -92, sc)
-            draw(self.screen, "btn_next", 70, -92, sc)
-        self.draw_bubble()
-
-    def draw_extra_done(self):
-        self.draw_bg()
-        shade = pygame.Surface((W, H), pygame.SRCALPHA)
-        shade.fill((0, 0, 0, 110))
-        self.screen.blit(shade, (0, 0))
-        pw, ph = 520, 320
-        pygame.draw.rect(self.screen, (255, 244, 214), (W // 2 - pw // 2, H // 2 - ph // 2, pw, ph), border_radius=28)
-        pygame.draw.rect(self.screen, (160, 100, 50), (W // 2 - pw // 2, H // 2 - ph // 2, pw, ph), 6, border_radius=28)
-        self.draw_text("TIME'S UP!", 0, 60, self.font_big, (200, 60, 60), shadow=False)
-        self.draw_text("Eaten: %d" % self.eaten, 0, 5, self.font_big, (140, 80, 30), shadow=False)
-        self.draw_text("Best: %d" % self.save.get("best_extra", 0), 0, -50, self.font, (140, 80, 30), shadow=False)
-
-    def update_result(self):
-        self.result_time += DT
-        want = min(self.result_stars, int((self.result_time - 0.6) / 0.5) + 1) if self.result_time > 0.6 else 0
-        while self.shown_stars < want:
-            self.shown_stars += 1
-            self.snd.play("Ding")
-            if self.shown_stars == self.result_stars:
-                for _ in range(120):
-                    self.confetti.append(Confetti())
-        self.confetti = [c for c in self.confetti if c.update()]
-        self.update_speech()
-
-    def click_result(self, mx, my):
-        if self.result_time <= 1.8 + 0.5 * self.result_stars:
-            return
-        rr = img("btn_replay").get_rect(center=(sx(-70), sy(-92)))
-        rn = img("btn_next").get_rect(center=(sx(70), sy(-92)))
-        if rr.collidepoint(mx, my):
-            self.snd.play("Confirm")
-            self.score = self.score_at_start
-            self.start_level(self.level)
-        elif rn.collidepoint(mx, my):
-            self.snd.play("Confirm")
-            if self.level >= 10:
-                self.clear_speech()
-                self.state = "win"
-                self.win_timer = 6 * FPS
-                self.confetti = [Confetti() for _ in range(150)]
-            else:
-                self.start_level(self.level + 1)
-
-    def click_menu(self, mx, my):
-        cr = img("sq_b").get_rect(center=(sx(self.char_side * 218), sy(-104)))
-        if cr.collidepoint(mx, my):
-            self.char_side = -self.char_side
-            self.hop = 1.0
-            self.snd.play("Confirm")
-            return
-        prog, is_open = self.extra_status()
-        er = img("xl_open").get_rect(center=(sx(0), sy(-161)))
-        if er.collidepoint(mx, my):
-            if is_open:
-                self.snd.play("Confirm")
-                self.start_level(BONUS, fresh_score=0)
-            else:
-                self.snd.play("Oops")
-            return
-        for n in range(1, 11):
-            x, y = self.level_pos(n)
-            r = img("b1_0").get_rect(center=(sx(x), sy(y)))
-            if r.collidepoint(mx, my):
-                if n > self.save["unlocked"]:
-                    self.snd.play("Oops")
-                else:
-                    self.snd.play("Confirm")
-                    self.start_level(n, fresh_score=0)
-                return
-
-    def go_menu(self):
-        self.state = "menu"
-        self.clear_speech()
-        if not self.menu_said:
-            self.menu_said = True
-            self.say(10)
+            self.add_pop(f.x, f.y + 30, "minus%d" % L["wrong"])
+        self.audio.play("Oops")
 
     # ----- Main loop -----
+    def step(self):
+        self.update_clock()
+        self.run_tasks()
+        if self.state == "play":
+            self.update_play()
+        if self.state == "tutorial":
+            self.update_tutorial()
+        self.update_objects()
+        self.update_effects()
+        self.update_speech()
+
     def run(self):
         running = True
         while running:
-            self.t += DT
             for e in pygame.event.get():
                 if e.type == pygame.QUIT:
                     running = False
                 elif e.type == pygame.KEYDOWN:
-                    if e.key in (pygame.K_ESCAPE, pygame.K_p) and self.state == "play":
-                        self.paused = not self.paused
-                elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
-                    mx, my = e.pos
-                    if self.state == "title":
-                        r = img("play").get_rect(center=(sx(0), sy(-86)))
-                        if r.collidepoint(mx, my):
-                            self.snd.play("Confirm")
-                            self.go_menu()
-                    elif self.state == "menu":
-                        self.click_menu(mx, my)
-                    elif self.state == "play":
+                    if e.key == pygame.K_v:
+                        self.cycle_voice()
+                    elif e.key == pygame.K_u and self.in_menu and not self.title_on:
+                        self.save["unlocked"] = 10
+                        self.show_menu()
+                    elif e.key in (pygame.K_ESCAPE, pygame.K_p):
                         if self.paused:
-                            for r, text in self.pause_buttons:
-                                if r.collidepoint(mx, my):
-                                    if text == "Resume":
-                                        self.paused = False
-                                    elif text == "Restart":
-                                        self.score = self.score_at_start
-                                        self.start_level(self.level)
-                                    elif text == "Menu":
-                                        self.paused = False
-                                        self.go_menu()
-                                    break
+                            self.paused = False
                         else:
-                            self.click_play(mx, my)
-                    elif self.state == "result":
-                        self.click_result(mx, my)
+                            self.open_pause()
+                elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+                    self.mouse_down(e.pos)
                 elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
-                    if self.state == "play" and not self.paused:
-                        self.release(e.pos)
-
-            if self.state == "intro":
-                self.draw_play(overlay=False)
-                self.screen.blit(img("intro_%d" % self.level), (0, 0))
-                self.intro_timer -= 1
-                if self.intro_timer <= 0:
-                    self.after_intro()
-            elif self.state == "tutorial":
-                self.update_tutorial()
-                if self.state == "tutorial":
-                    self.draw_tutorial()
-                else:
-                    self.draw_play()
-            elif self.state == "play":
-                if not self.paused:
-                    self.update_play()
-                if self.state == "play":
-                    self.draw_play()
-                    if self.paused:
-                        self.draw_overlay_text_panel([("PAUSED", 70)], [("Resume", 15), ("Restart", -45), ("Menu", -105)])
-            elif self.state == "fail":
-                self.draw_play(overlay=False)
-                self.screen.blit(img("retry"), (0, 0))
-                self.fail_timer -= 1
-                if self.fail_timer <= 0:
-                    self.score = self.score_at_start
-                    self.start_level(self.level)
-            elif self.state == "extra_done":
-                self.draw_extra_done()
-                self.extra_timer -= 1
-                if self.extra_timer <= 0:
-                    self.go_menu()
-            elif self.state == "result":
-                self.update_result()
-                self.draw_result()
-            elif self.state == "win":
-                self.draw_menu()
-                pygame.draw.rect(self.screen, (60, 36, 14), (W // 2 - 300, H // 2 - 110, 600, 200), border_radius=24)
-                self.draw_text("YOU WIN!", 0, 40, self.font_big, (255, 220, 60))
-                self.draw_text("You finished all 10 levels!", 0, -10, self.font)
-                self.confetti = [c for c in self.confetti if c.update()]
-                for c in self.confetti:
-                    c.draw(self.screen)
-                self.win_timer -= 1
-                if self.win_timer <= 0:
-                    self.go_menu()
-            elif self.state == "title":
-                self.draw_title()
-            elif self.state == "menu":
-                self.update_speech()
-                if self.hop > 0:
-                    self.hop = max(0.0, self.hop - DT * 4)
-                self.draw_menu()
-
+                    self.mouse_up(e.pos)
+            self.step()
+            self.draw()
             pygame.display.flip()
             self.clk.tick(FPS)
         pygame.quit()

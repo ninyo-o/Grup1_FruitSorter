@@ -26,11 +26,9 @@ Grup1_FruitSorter/
 └── Furit_Sorter/                          # Python game files
     ├── fruit_game.py                      # Main game file
     ├── levels.json                        # Level settings
-    ├── assets/                            # Images and sounds
+    ├── assets/                            # Images, sounds, music and voice lines
     ├── libs/                              # Bundled pygame-ce
     ├── install_pygame.py                  # Installs pygame if needed
-    ├── unpack_assets.py                   # Unpacks assets.zip
-    ├── selftest.py                        # Automated test bot
     └── README.txt
 ```
 
@@ -51,10 +49,11 @@ Grup1_FruitSorter/
    python install_pygame.py
    ```
 
-`fruit_game.py`, `levels.json` and `assets/` must stay in the same folder. Game progress is saved in `save.json`.
+`fruit_game.py`, `levels.json` and `assets/` must stay in the same folder. Game progress and sound settings are saved in `save.json`, which is created on the first run. It is not included in the repository, so every player starts from level 1.
 
 ## Controls
 
 - **Left click + drag:** Pick up a fruit and drop it into a basket or the bin
 - **Click:** Collect power-ups (don't click the bees!)
-- **ESC / P:** Pause the game
+- **ESC / P:** Pause menu (music and sound volume, Resume, Restart, Levels)
+- **V:** Change the squirrel's voice
